@@ -93,24 +93,8 @@ export async function proxy(request) {
     console.error('Middleware role fetch exception:', err.message);
   }
 
-  if (role === 'tecnico') {
-    const allowed = TECNICO_ALLOWED.some(p => pathname === p || pathname.startsWith(p + '/')) || SOLICITUD_DETAIL_RE.test(pathname);
-    if (!allowed) {
-      const url = request.nextUrl.clone();
-      url.pathname = '/crew';
-      return NextResponse.redirect(url);
-    }
-  } else if (role === 'vendedor') {
-    const blocked = VENDEDOR_BLOCKED.some(p => pathname === p || pathname.startsWith(p + '/'));
-    if (blocked) {
-      const url = request.nextUrl.clone();
-      url.pathname = '/';
-      return NextResponse.redirect(url);
-    }
-  }
-  // secretaria: sin restricciones
-
-  if (role === 'admin') {
+  // Segundo factor por email para todos los roles (antes solo admin).
+  {
     const mfaId = request.cookies.get('otess_mfa_id')?.value;
     let mfaOk = false;
     if (mfaId) {
@@ -132,6 +116,23 @@ export async function proxy(request) {
       return NextResponse.redirect(url);
     }
   }
+
+  if (role === 'tecnico') {
+    const allowed = TECNICO_ALLOWED.some(p => pathname === p || pathname.startsWith(p + '/')) || SOLICITUD_DETAIL_RE.test(pathname);
+    if (!allowed) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/crew';
+      return NextResponse.redirect(url);
+    }
+  } else if (role === 'vendedor') {
+    const blocked = VENDEDOR_BLOCKED.some(p => pathname === p || pathname.startsWith(p + '/'));
+    if (blocked) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/';
+      return NextResponse.redirect(url);
+    }
+  }
+  // secretaria: sin restricciones
 
   return response;
 }

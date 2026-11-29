@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { getResend } from '../../../lib/resend';
-import { createSupabaseServerClient, getCurrentRole } from '../../../lib/supabase-server';
+import { createSupabaseServerClient } from '../../../lib/supabase-server';
 import { supabaseServer } from '../../../lib/supabase';
 import { getServerLocale, getEmailTranslator } from '../../../lib/i18n-server';
 
@@ -16,11 +16,6 @@ export async function POST() {
   const { data: { user } } = await authClient.auth.getUser();
   if (!user?.email) {
     return Response.json({ error: 'No autenticado' }, { status: 401 });
-  }
-
-  const role = await getCurrentRole();
-  if (role !== 'admin') {
-    return Response.json({ error: 'No aplica para este usuario' }, { status: 400 });
   }
 
   // Se comprueba antes de llamar a getResend(): sin la clave, el constructor de

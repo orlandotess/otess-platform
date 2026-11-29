@@ -52,9 +52,6 @@ export async function POST(request) {
     await admin.from('profiles').update({ failed_attempts: 0, locked_until: null }).eq('id', profile.id);
   }
 
-  if (profile?.role === 'admin') {
-    return Response.json({ success: true, needsVerification: true });
-  }
-
-  return Response.json({ success: true });
+  // Todos los roles pasan por el código de verificación por email.
+  return Response.json({ success: true, needsVerification: true });
 }
