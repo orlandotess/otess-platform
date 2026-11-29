@@ -3324,7 +3324,6 @@ export default function FieldApp() {
             <button style={menuItem} onClick={() => { setShowMenu(false); setTab('inventario'); }}>📦 {t('inventario.title')}</button>
             <button style={menuItem} onClick={() => { setShowMenu(false); setShowGeneralExpense(true); }}>💸 {t('expenses.generalExpense')}</button>
             <button style={menuItem} onClick={() => { setShowMenu(false); setRefreshing(true); window.location.reload(); }}>🔄 {t('menu.refresh')}</button>
-            <button style={menuItem} onClick={() => { setShowMenu(false); window.location.href = '/'; }}>🏢 {t('menu.officePanel')}</button>
             <button style={{ ...menuItem, borderBottom: 'none', color: '#b52a2a' }} onClick={() => { setShowMenu(false); handleLogout(); }}>🚪 {t('menu.logout')}</button>
           </div>
         </>
