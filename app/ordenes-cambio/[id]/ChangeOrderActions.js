@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { openPdfPreview } from '../../../lib/openPdfPreview';
 import { useTranslations } from 'next-intl';
+import { emailsForRoles, sortByRoles, contactRoleSuffix } from '../../../lib/contactRoles';
 
 export default function ChangeOrderActions({ orderId, status, clientEmail, clientName, orderNumber, publicToken, clientContacts = [] }) {
   const t = useTranslations('ordenesCambio.actions');
@@ -12,7 +13,7 @@ export default function ChangeOrderActions({ orderId, status, clientEmail, clien
   const [showEmail, setShowEmail] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [emailTo, setEmailTo] = useState(clientEmail || '');
-  const [emailCc, setEmailCc] = useState([]);
+  const [emailCc, setEmailCc] = useState(() => emailsForRoles(clientContacts, ['decisor']));
   const [emailCcExtra, setEmailCcExtra] = useState('');
   const [sending, setSending] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -22,7 +23,7 @@ export default function ChangeOrderActions({ orderId, status, clientEmail, clien
 
   const toOptions = [
     ...(clientEmail ? [{ label: clientName ? t('emailModal.clientLabelWithName', { name: clientName }) : t('emailModal.clientLabel'), email: clientEmail }] : []),
-    ...clientContacts.filter(c => c.email).map(c => ({ label: c.name, email: c.email })),
+    ...sortByRoles(clientContacts, ['decisor']).filter(c => c.email).map(c => ({ label: [c.name, contactRoleSuffix(c)].filter(Boolean).join(' — '), email: c.email })),
   ];
   const isCustomEmail = !toOptions.some(o => o.email === emailTo);
 
@@ -122,10 +123,11 @@ export default function ChangeOrderActions({ orderId, status, clientEmail, clien
                 <div className="form-group" style={{ marginBottom: 16 }}>
                   <label>{t('emailModal.cc')}</label>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6, border: '1.5px solid var(--border)', borderRadius: 8, padding: '10px 12px' }}>
-                    {clientContacts.filter(c => c.email).map(c => (
+                    {sortByRoles(clientContacts, ['decisor']).filter(c => c.email).map(c => (
                       <label key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
                         <input type="checkbox" checked={emailCc.includes(c.email)} onChange={() => toggleCcContact(c.email)} />
                         <span style={{ fontWeight: 600 }}>{c.name}</span>
+                        {contactRoleSuffix(c) && <span style={{ fontSize: 12 }}>{contactRoleSuffix(c)}</span>}
                         <span style={{ color: 'var(--muted)' }}>{c.email}</span>
                       </label>
                     ))}

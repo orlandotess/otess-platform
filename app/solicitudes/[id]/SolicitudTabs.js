@@ -11,6 +11,7 @@ import { buildMapsLinks } from '../../../lib/mapsLinks';
 import { isoToLocalInput, localInputToIso, formatDateTimePR, formatDatePR } from '../../../lib/datetimeLocal';
 
 import { uploadJobPhoto } from '../../../lib/uploadJobPhoto';
+import { contactRoleSuffix } from '../../../lib/contactRoles';
 const statusOptions = [
   { value: 'nueva', key: 'nueva' },
   { value: 'en_proceso', key: 'enProceso' },
@@ -293,10 +294,10 @@ export default function SolicitudTabs({ solicitud, items, notes, intakePhotoUrls
   const [editingContactId, setEditingContactId] = useState(null);
   const [savingContact, setSavingContact] = useState(false);
 
-  function contactLabel(c) { return `${c.name}${c.phone ? ' — ' + c.phone : ''}`; }
+  function contactLabel(c) { return [c.name, contactRoleSuffix(c), c.phone].filter(Boolean).join(' — '); }
   function pickExistingContact(contactId) {
     const c = clientContacts.find(c => c.id === contactId);
-    if (c) setContactDraft(d => ({ ...d, contact_id: c.id, name: c.name ?? '', phone: c.phone ?? '', email: c.email ?? '' }));
+    if (c) setContactDraft(d => ({ ...d, contact_id: c.id, name: c.name ?? '', phone: c.phone ?? '', email: c.email ?? '', cargo: d.cargo || c.job_title || '' }));
     else setContactDraft(d => ({ ...d, contact_id: '' }));
   }
   async function addContact() {

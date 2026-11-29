@@ -25,6 +25,7 @@ import { useJobChecklist } from '../../../lib/useJobChecklist';
 import { uploadJobPhoto } from '../../../lib/uploadJobPhoto';
 import ThumbImg from '../../components/ThumbImg';
 import ClientLink from '../../components/ClientLink';
+import { contactRoleSuffix } from '../../../lib/contactRoles';
 // Thumbnails of note photos are served resized (see the same constant in
 // page.js) — the lightbox and the annotator still get the original.
 const NOTE_THUMB_WIDTH = 800;
@@ -210,10 +211,10 @@ export default function JobTabs({ job, items, technicians, notes, checklist, che
   const [savingProperty, setSavingProperty] = useState(false);
   const [showNewProperty, setShowNewProperty] = useState(false);
 
-  function contactLabel(c) { return `${c.name}${c.phone ? ' — ' + c.phone : ''}`; }
+  function contactLabel(c) { return [c.name, contactRoleSuffix(c), c.phone].filter(Boolean).join(' — '); }
   function pickExistingContact(contactId) {
     const c = clientContacts.find(c => c.id === contactId);
-    if (c) setContactDraft(d => ({ ...d, contact_id: c.id, name: c.name ?? '', phone: c.phone ?? '', email: c.email ?? '' }));
+    if (c) setContactDraft(d => ({ ...d, contact_id: c.id, name: c.name ?? '', phone: c.phone ?? '', email: c.email ?? '', cargo: d.cargo || c.job_title || '' }));
     else setContactDraft(d => ({ ...d, contact_id: '' }));
   }
   async function addContact() {

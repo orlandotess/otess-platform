@@ -11,6 +11,7 @@ import { localInputToIso, formatDateTimePR } from '../../../lib/datetimeLocal';
 import { useTranslations, useLocale } from 'next-intl';
 import ThumbImg from '../../components/ThumbImg';
 import { ScheduleSendPicker, ScheduledSendBadges, useScheduleSend, scheduleSend } from '../../components/ScheduleSend';
+import { emailsForRoles, sortByRoles, contactRoleSuffix } from '../../../lib/contactRoles';
 
 const IMAGE_PATH = /\.(jpe?g|png|gif|webp|heic|heif)$/i;
 const VIDEO_PATH = /\.(mp4|mov|webm|avi)$/i;
@@ -103,7 +104,7 @@ export default function EstimateActions({ estimateId, status, clientId, clientEm
   const [propertyId, setPropertyId] = useState(initialPropertyId || '');
   const [terms, setTerms] = useState(initialTerms || '');
   const [emailTo, setEmailTo] = useState(clientEmail || '');
-  const [emailCc, setEmailCc] = useState([]);
+  const [emailCc, setEmailCc] = useState(() => emailsForRoles(clientContacts, ['decisor']));
   const [emailCcExtra, setEmailCcExtra] = useState('');
   const [sending, setSending] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -119,7 +120,7 @@ export default function EstimateActions({ estimateId, status, clientId, clientEm
 
   const toOptions = [
     ...(clientEmail ? [{ label: clientName ? t('emailModal.clientLabelWithName', { name: clientName }) : t('emailModal.clientLabel'), email: clientEmail }] : []),
-    ...clientContacts.filter(c => c.email).map(c => ({ label: c.name, email: c.email })),
+    ...sortByRoles(clientContacts, ['decisor']).filter(c => c.email).map(c => ({ label: [c.name, contactRoleSuffix(c)].filter(Boolean).join(' — '), email: c.email })),
   ];
   const isCustomEmail = !toOptions.some(o => o.email === emailTo);
 
@@ -664,10 +665,11 @@ export default function EstimateActions({ estimateId, status, clientId, clientEm
                 <div className="form-group" style={{ marginBottom: 16 }}>
                   <label>{t('emailModal.cc')}</label>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6, border: '1.5px solid var(--border)', borderRadius: 8, padding: '10px 12px' }}>
-                    {clientContacts.filter(c => c.email).map(c => (
+                    {sortByRoles(clientContacts, ['decisor']).filter(c => c.email).map(c => (
                       <label key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
                         <input type="checkbox" checked={emailCc.includes(c.email)} onChange={() => toggleCcContact(c.email)} />
                         <span style={{ fontWeight: 600 }}>{c.name}</span>
+                        {contactRoleSuffix(c) && <span style={{ fontSize: 12 }}>{contactRoleSuffix(c)}</span>}
                         <span style={{ color: 'var(--muted)' }}>{c.email}</span>
                       </label>
                     ))}

@@ -58,7 +58,7 @@ export default async function FacturaDetail(props) {
   }
 
   const { data: clientContacts } = inv.client_id
-    ? await supabase.from('client_contacts').select('id, name, email').eq('client_id', inv.client_id)
+    ? await supabase.from('client_contacts').select('id, name, email, job_title, roles').eq('client_id', inv.client_id)
     : { data: [] };
 
   const totalPaid = payments?.reduce((a, p) => a + Number(p.amount), 0) ?? 0;

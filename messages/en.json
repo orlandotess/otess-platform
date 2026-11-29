@@ -1666,6 +1666,13 @@
       "snapshotNote": "This is a snapshot: change the plan afterwards and this document will not follow. Cable comes in by the box; articles by the unit.",
       "addLines": "Add {count, plural, one {# line} other {# lines}}",
       "cancel": "Cancel"
+    },
+    "contactRoles": {
+      "decisor": "Decision maker",
+      "facturacion": "Billing",
+      "tecnico": "Technical / IT",
+      "acceso": "Site access",
+      "emergencias": "Emergencies"
     }
   },
   "clientes": {
@@ -1891,7 +1898,16 @@
         "edit": "✏️ Edit",
         "phoneTitle": "Phone",
         "emailTitle": "Email",
-        "associatedPropertyTitle": "Associated property"
+        "associatedPropertyTitle": "Associated property",
+        "jobTitleLabel": "Job title",
+        "jobTitlePlaceholder": "e.g. IT Manager",
+        "jobTitleTitle": "Job title",
+        "rolesLabel": "Account roles",
+        "rolesHint": "Used to suggest who receives invoices, proposals and reports.",
+        "rolesTitle": "Roles",
+        "primaryLabel": "Primary contact",
+        "makePrimary": "⭐ Make primary",
+        "roleFilterAll": "All roles"
       },
       "schedule": {
         "title": "Client schedule",

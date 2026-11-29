@@ -33,7 +33,7 @@ export default async function OrdenCambioDetail(props) {
   const { data: items } = await supabase.from('change_order_line_items').select('*').eq('change_order_id', id).order('sort_order');
 
   const { data: clientContacts } = order.client_id
-    ? await supabase.from('client_contacts').select('id, name, email').eq('client_id', order.client_id)
+    ? await supabase.from('client_contacts').select('id, name, email, job_title, roles').eq('client_id', order.client_id)
     : { data: [] };
 
   const itemsWithSignedUrls = await Promise.all(

@@ -34,7 +34,7 @@ export default async function BoletoDetailPage(props) {
   const [{ data: reports }, { data: clientContacts }] = await Promise.all([
     supabase.from('ticket_reports').select('*').eq('ticket_id', id).order('created_at', { ascending: false }),
     ticket.client_id
-      ? supabase.from('client_contacts').select('id, name, email').eq('client_id', ticket.client_id)
+      ? supabase.from('client_contacts').select('id, name, email, job_title, roles').eq('client_id', ticket.client_id)
       : Promise.resolve({ data: [] }),
   ]);
 

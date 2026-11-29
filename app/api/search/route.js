@@ -26,10 +26,10 @@ const CATEGORIES = [
   {
     key: 'client_contacts', table: 'client_contacts', label: 'Contactos', icon: 'user',
     roles: ['admin', 'secretaria', 'vendedor', 'tecnico'],
-    select: 'id, name, email, phone, client_id, clients(name)',
+    select: 'id, name, job_title, email, phone, client_id, clients(name)',
     href: r => `/clientes/${r.client_id}`,
     title: r => r.name || 'Contacto',
-    subtitle: r => r.clients?.name || r.email || r.phone || '',
+    subtitle: r => [r.job_title, r.clients?.name || r.email || r.phone].filter(Boolean).join(' · '),
   },
   {
     key: 'jobs', table: 'jobs', numberCol: 'job_number', label: 'Trabajos', icon: 'bolt',

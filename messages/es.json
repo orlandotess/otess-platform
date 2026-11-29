@@ -1666,6 +1666,13 @@
       "snapshotNote": "Es una foto del momento: si el plano cambia después, este documento no se entera. El cable entra por cajas; los artículos, por unidad.",
       "addLines": "Agregar {count, plural, one {# línea} other {# líneas}}",
       "cancel": "Cancelar"
+    },
+    "contactRoles": {
+      "decisor": "Decisor",
+      "facturacion": "Facturación",
+      "tecnico": "Técnico / IT",
+      "acceso": "Acceso al sitio",
+      "emergencias": "Emergencias"
     }
   },
   "clientes": {
@@ -1891,7 +1898,16 @@
         "edit": "✏️ Editar",
         "phoneTitle": "Teléfono",
         "emailTitle": "Email",
-        "associatedPropertyTitle": "Propiedad asociada"
+        "associatedPropertyTitle": "Propiedad asociada",
+        "jobTitleLabel": "Cargo",
+        "jobTitlePlaceholder": "Ej: IT Manager",
+        "jobTitleTitle": "Cargo",
+        "rolesLabel": "Roles en la cuenta",
+        "rolesHint": "Se usan para sugerir a quién enviar facturas, propuestas y reportes.",
+        "rolesTitle": "Roles",
+        "primaryLabel": "Contacto principal",
+        "makePrimary": "⭐ Hacer principal",
+        "roleFilterAll": "Todos los roles"
       },
       "schedule": {
         "title": "Agenda del cliente",

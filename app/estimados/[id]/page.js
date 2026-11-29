@@ -136,7 +136,7 @@ export default async function EstimaDetail(props) {
   const multiArea = displayAreas.length > 1 || (displayAreas[0]?.name && displayAreas[0].name !== generalLabel);
 
   const { data: clientContacts } = est.client_id
-    ? await supabase.from('client_contacts').select('id, name, email').eq('client_id', est.client_id)
+    ? await supabase.from('client_contacts').select('id, name, email, job_title, roles').eq('client_id', est.client_id)
     : { data: [] };
 
   const primaryAddr = est.clients?.client_addresses?.find(a => a.is_primary) ?? est.clients?.client_addresses?.[0];

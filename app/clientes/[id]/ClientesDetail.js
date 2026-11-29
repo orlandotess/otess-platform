@@ -10,6 +10,7 @@ import { uploadJobPhoto } from '../../../lib/uploadJobPhoto';
 import { sumBillableLineItems } from '../../../lib/proposalLineItemTotal';
 import SearchBox from '../../SearchBox';
 import ClientCredentials from '../../components/ClientCredentials';
+import { CONTACT_ROLES } from '../../../lib/contactRoles';
 
 const statusJobDefs = {
   estimate: { cls: 'badge-gray', key: 'estimate' },
@@ -99,6 +100,40 @@ function PhoneListEditor({ phones, onChange }) {
   );
 }
 
+function ContactRolePicker({ value, onChange }) {
+  const t = useTranslations('clientes.detail');
+  const tRole = useTranslations('shared.contactRoles');
+  const selected = value ?? [];
+  const toggle = key => onChange(selected.includes(key) ? selected.filter(r => r !== key) : [...selected, key]);
+  return (
+    <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+      <label>{t('contacts.rolesLabel')}</label>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        {CONTACT_ROLES.map(r => {
+          const on = selected.includes(r.key);
+          return (
+            <button key={r.key} type="button" onClick={() => toggle(r.key)} aria-pressed={on}
+              style={{ padding: '6px 12px', borderRadius: 20, fontSize: 13, fontWeight: 600, cursor: 'pointer',
+                border: `1.5px solid ${on ? 'var(--amber)' : 'var(--border)'}`,
+                background: on ? 'var(--amber)' : 'transparent', color: on ? 'var(--navy)' : 'inherit' }}>
+              {r.icon} {tRole(r.key)}
+            </button>
+          );
+        })}
+      </div>
+      <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 6 }}>{t('contacts.rolesHint')}</div>
+    </div>
+  );
+}
+
+function ContactRoleBadges({ roles }) {
+  const tRole = useTranslations('shared.contactRoles');
+  if (!roles?.length) return null;
+  return CONTACT_ROLES.filter(r => roles.includes(r.key)).map(r => (
+    <span key={r.key} className="badge badge-blue">{r.icon} {tRole(r.key)}</span>
+  ));
+}
+
 function PhonePills({ phone, extraPhones }) {
   const all = [
     ...(phone ? [{ label: '', number: phone }] : []),
@@ -180,6 +215,7 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
   const [tab, setTab] = useState('info');
   const [properties, setProperties] = useState(initProps);
   const [contacts, setContacts] = useState(initContacts);
+  const tRole = useTranslations('shared.contactRoles');
   const [propertyContacts, setPropertyContacts] = useState(initPropertyContacts);
   const [addingContactToProp, setAddingContactToProp] = useState(null);
   const [pickedExistingContactId, setPickedExistingContactId] = useState('');
@@ -210,6 +246,7 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
   }
   const [propertySearch, setPropertySearch] = useState('');
   const [contactSearch, setContactSearch] = useState('');
+  const [contactRoleFilter, setContactRoleFilter] = useState('');
   const [jobSearch, setJobSearch] = useState('');
   const [billingSearch, setBillingSearch] = useState('');
   const [proposalSearch, setProposalSearch] = useState('');
@@ -238,14 +275,18 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
   }, [sortedProperties, propertySearch]);
   const visibleContacts = useMemo(() => {
     const query = contactSearch.trim().toLowerCase();
+    const byRole = contactRoleFilter
+      ? sortedContacts.filter(c => (c.roles ?? []).includes(contactRoleFilter))
+      : sortedContacts;
     return query
-      ? sortedContacts.filter(c =>
+      ? byRole.filter(c =>
           c.name?.toLowerCase().includes(query) ||
+          c.job_title?.toLowerCase().includes(query) ||
           c.phone?.toLowerCase().includes(query) ||
           c.email?.toLowerCase().includes(query)
         )
-      : sortedContacts;
-  }, [sortedContacts, contactSearch]);
+      : byRole;
+  }, [sortedContacts, contactSearch, contactRoleFilter]);
 
   // Info tab edit
   const [editingInfo, setEditingInfo] = useState(false);
@@ -260,7 +301,8 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
 
   // Contact form
   const [showContactForm, setShowContactForm] = useState(false);
-  const [contact, setContact] = useState({ name: '', phone: '', extra_phones: [], email: '', property_id: '' });
+  const emptyContact = { name: '', job_title: '', roles: [], phone: '', extra_phones: [], email: '', property_id: '' };
+  const [contact, setContact] = useState(emptyContact);
   const [savingContact, setSavingContact] = useState(false);
 
   const [editingProp, setEditingProp] = useState(null);
@@ -280,11 +322,17 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
 
   async function saveEditContact(contactId) {
     setSavingEditContact(true);
-    const payload = { ...editContactData, extra_phones: cleanPhones(editContactData.extra_phones) };
+    const payload = { ...editContactData, job_title: editContactData.job_title?.trim() || null, roles: editContactData.roles ?? [], extra_phones: cleanPhones(editContactData.extra_phones) };
     await supabase.from('client_contacts').update(payload).eq('id', contactId);
     setContacts(prev => prev.map(c => c.id === contactId ? { ...c, ...payload } : c));
     setEditingContact(null);
     setSavingEditContact(false);
+  }
+
+  async function makePrimaryContact(contactId) {
+    await supabase.from('client_contacts').update({ is_primary: false }).eq('client_id', client.id).neq('id', contactId);
+    await supabase.from('client_contacts').update({ is_primary: true }).eq('id', contactId);
+    setContacts(prev => prev.map(c => ({ ...c, is_primary: c.id === contactId })));
   }
 
   const [jobCount, setJobCount] = useState(0);
@@ -404,12 +452,13 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
     const { data } = await supabase.from('client_contacts').insert([{
       client_id: client.id,
       ...contact,
+      job_title: contact.job_title.trim() || null,
       extra_phones: cleanPhones(contact.extra_phones),
       property_id: contact.property_id || null,
       is_primary: contacts.length === 0,
     }]).select().single();
     if (data) setContacts(prev => [...prev, data]);
-    setContact({ name: '', phone: '', extra_phones: [], email: '', property_id: '' });
+    setContact(emptyContact);
     setShowContactForm(false);
     setSavingContact(false);
   }
@@ -946,10 +995,19 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
       {/* CONTACTS TAB */}
       {tab === 'contacts' && (
         <div>
+          <datalist id="contact-job-titles">
+            {[...new Set(contacts.map(c => c.job_title?.trim()).filter(Boolean))].sort().map(jt => <option key={jt} value={jt} />)}
+          </datalist>
           <div className="card" style={{ marginBottom: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: showContactForm ? 20 : 0 }}>
               <h2 style={{ fontSize: 15, fontWeight: 700, color: 'var(--navy)' }}>{t('contacts.title', { count: contacts.length })}</h2>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                {contacts.some(c => c.roles?.length > 0) && (
+                  <select value={contactRoleFilter} onChange={e => setContactRoleFilter(e.target.value)} style={{ width: 'auto' }}>
+                    <option value="">{t('contacts.roleFilterAll')}</option>
+                    {CONTACT_ROLES.map(r => <option key={r.key} value={r.key}>{r.icon} {tRole(r.key)}</option>)}
+                  </select>
+                )}
                 {contacts.length > 0 && (
                   <SearchBox value={contactSearch} onChange={setContactSearch} placeholder={t('contacts.searchPlaceholder')} />
                 )}
@@ -965,6 +1023,11 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
                     <label>{t('contacts.nameLabel')}</label>
                     <input value={contact.name} onChange={e => setContact(c => ({ ...c, name: e.target.value }))} placeholder={t('contacts.namePlaceholder')} required />
                   </div>
+                  <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+                    <label>{t('contacts.jobTitleLabel')}</label>
+                    <input value={contact.job_title} onChange={e => setContact(c => ({ ...c, job_title: e.target.value }))} placeholder={t('contacts.jobTitlePlaceholder')} list="contact-job-titles" />
+                  </div>
+                  <ContactRolePicker value={contact.roles} onChange={roles => setContact(c => ({ ...c, roles }))} />
                   <div className="form-group">
                     <label>{t('contacts.phoneLabel')}</label>
                     <input value={contact.phone} onChange={e => setContact(c => ({ ...c, phone: e.target.value }))} placeholder={t('contacts.phonePlaceholder')} />
@@ -999,9 +1062,11 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
             <div key={c.id} className="card" style={{ marginBottom: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ flex: 1 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                     <div style={{ fontWeight: 700, fontSize: 15 }}>{c.name}</div>
+                    {c.job_title && <span style={{ fontSize: 13, color: 'var(--muted)' }}>· {c.job_title}</span>}
                     {c.is_primary && <span className="badge badge-green">{t('contacts.primaryBadge')}</span>}
+                    <ContactRoleBadges roles={c.roles} />
                   </div>
                   {(c.phone || c.extra_phones?.length > 0) && (
                     <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 2 }}>
@@ -1026,6 +1091,11 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
                           <label>{t('contacts.fieldNameLabel')}</label>
                           <input value={editContactData.name ?? ''} onChange={e => setEditContactData(d => ({ ...d, name: e.target.value }))} />
                         </div>
+                        <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+                          <label>{t('contacts.jobTitleLabel')}</label>
+                          <input value={editContactData.job_title ?? ''} onChange={e => setEditContactData(d => ({ ...d, job_title: e.target.value }))} placeholder={t('contacts.jobTitlePlaceholder')} list="contact-job-titles" />
+                        </div>
+                        <ContactRolePicker value={editContactData.roles} onChange={roles => setEditContactData(d => ({ ...d, roles }))} />
                         <div className="form-group">
                           <label>{t('contacts.phoneLabel')}</label>
                           <input value={editContactData.phone ?? ''} onChange={e => setEditContactData(d => ({ ...d, phone: e.target.value }))} placeholder={t('contacts.phonePlaceholder')} />
@@ -1054,8 +1124,13 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
                     </div>
                   ) : (
                     <div>
-                      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
-                        <button className="btn btn-ghost" style={{ fontSize: 12, padding: '5px 10px' }} onClick={() => { setEditingContact(c.id); setEditContactData({ name: c.name, phone: c.phone ?? '', extra_phones: c.extra_phones ?? [], email: c.email ?? '', property_id: c.property_id ?? '' }); }}>
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginBottom: 12 }}>
+                        {!c.is_primary && (
+                          <button className="btn btn-ghost" style={{ fontSize: 12, padding: '5px 10px' }} onClick={() => makePrimaryContact(c.id)}>
+                            {t('contacts.makePrimary')}
+                          </button>
+                        )}
+                        <button className="btn btn-ghost" style={{ fontSize: 12, padding: '5px 10px' }} onClick={() => { setEditingContact(c.id); setEditContactData({ name: c.name, job_title: c.job_title ?? '', roles: c.roles ?? [], phone: c.phone ?? '', extra_phones: c.extra_phones ?? [], email: c.email ?? '', property_id: c.property_id ?? '' }); }}>
                           {t('contacts.edit')}
                         </button>
                       </div>

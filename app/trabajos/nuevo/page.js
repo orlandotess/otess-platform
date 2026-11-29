@@ -14,6 +14,7 @@ import { localInputToIso } from '../../../lib/datetimeLocal';
 import { useTranslations } from 'next-intl';
 
 import { uploadJobPhoto } from '../../../lib/uploadJobPhoto';
+import { contactRoleSuffix } from '../../../lib/contactRoles';
 export default function NuevoTrabajo() {
   return <NuevoTrabajoForm />;
 }
@@ -671,7 +672,7 @@ function NuevoTrabajoForm() {
                       <label>{t('selectContactLabel')}</label>
                       <select value={contactDraft.contact_id} onChange={e => pickExistingContact(e.target.value)}>
                         <option value="">{t('selectContactPlaceholder')}</option>
-                        {contacts.map(c => <option key={c.id} value={c.id}>{c.name}{c.is_primary ? ' ★' : ''}</option>)}
+                        {contacts.map(c => <option key={c.id} value={c.id}>{c.name}{c.is_primary ? ' ★' : ''}{contactRoleSuffix(c) ? ` — ${contactRoleSuffix(c)}` : ''}</option>)}
                       </select>
                     </div>
                   )}

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { supabase } from '../../../lib/supabase';
 import Link from 'next/link';
 import { useTranslations, useLocale } from 'next-intl';
+import { emailsForRoles, sortByRoles, contactRoleSuffix } from '../../../lib/contactRoles';
 
 export default function TicketReports({ ticketId, clientContacts = [], reports: initialReports = [] }) {
   const t = useTranslations('boletos.reports');
@@ -92,7 +93,7 @@ export default function TicketReports({ ticketId, clientContacts = [], reports: 
   function openEmail(report) {
     setEmailingId(report.id);
     setEmailTo(report.sent_to || '');
-    setEmailCc(report.sent_cc ?? []);
+    setEmailCc(report.sent_cc ?? emailsForRoles(clientContacts, ['tecnico']));
     setEmailCcExtra('');
   }
 
@@ -214,10 +215,11 @@ export default function TicketReports({ ticketId, clientContacts = [], reports: 
                 <div className="form-group" style={{ marginBottom: 16 }}>
                   <label>{t('form.cc')}</label>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6, border: '1.5px solid var(--border)', borderRadius: 8, padding: '10px 12px' }}>
-                    {clientContacts.filter(c => c.email).map(c => (
+                    {sortByRoles(clientContacts, ['tecnico']).filter(c => c.email).map(c => (
                       <label key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
                         <input type="checkbox" checked={emailCc.includes(c.email)} onChange={() => toggleCcContact(c.email)} />
                         <span style={{ fontWeight: 600 }}>{c.name}</span>
+                        {contactRoleSuffix(c) && <span style={{ fontSize: 12 }}>{contactRoleSuffix(c)}</span>}
                         <span style={{ color: 'var(--muted)' }}>{c.email}</span>
                       </label>
                     ))}

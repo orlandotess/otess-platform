@@ -12,6 +12,7 @@ import { buildMapsLinks } from '../../../lib/mapsLinks';
 import { localInputToIso } from '../../../lib/datetimeLocal';
 
 import { uploadJobPhoto } from '../../../lib/uploadJobPhoto';
+import { contactRoleSuffix } from '../../../lib/contactRoles';
 export default function NuevaSolicitud() {
   const router = useRouter();
   const t = useTranslations('solicitudes.newSolicitud');
@@ -515,7 +516,7 @@ export default function NuevaSolicitud() {
                   <label>{t('selectContactLabel')}</label>
                   <select value={contactDraft.contact_id} onChange={e => pickExistingContact(e.target.value)}>
                     <option value="">{t('selectContactPlaceholder')}</option>
-                    {contacts.map(c => <option key={c.id} value={c.id}>{c.name}{c.is_primary ? ' ★' : ''}</option>)}
+                    {contacts.map(c => <option key={c.id} value={c.id}>{c.name}{c.is_primary ? ' ★' : ''}{contactRoleSuffix(c) ? ` — ${contactRoleSuffix(c)}` : ''}</option>)}
                   </select>
                 </div>
               )}
