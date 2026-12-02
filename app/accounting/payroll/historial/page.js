@@ -129,6 +129,7 @@ export default async function PayrollHistorial() {
         totalHours,
         gross,
         paid: adj?.paid ?? false,
+        retentionOverride: adj?.retention_override,
         byDay,
       });
     });
@@ -139,6 +140,7 @@ export default async function PayrollHistorial() {
   // pago por su cuenta, así que el orden de esta lista da igual.
   const retentions = computeRetentions(rows.map(r => ({
     key: r.id, technicianId: r.techId, payDate: r.payDate, gross: r.gross,
+    retentionOverride: r.retentionOverride,
   })));
   rows.forEach(r => {
     const x = retentions[r.id];

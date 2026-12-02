@@ -243,6 +243,7 @@ export default async function AccountingPayroll(props) {
         technicianId: tech.id,
         payDate: payDateForWeek(wsKey),
         gross: w.regularPay + w.overtimePay + w.grossOverridePay,
+        retentionOverride: adjs.find(a => a.technician_id === tech.id && a.period_start === wsKey)?.retention_override,
       });
     });
   });
