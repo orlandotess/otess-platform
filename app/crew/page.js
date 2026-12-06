@@ -69,6 +69,7 @@ const EXPENSE_CATEGORIES = [
   { value: 'parking', key: 'parking' },
   { value: 'equipos', key: 'equipos' },
   { value: 'meals', key: 'meals' },
+  { value: 'suscripciones', key: 'suscripciones' },
   { value: 'otro', key: 'otro' },
 ];
 const STATUS_KEYS = {

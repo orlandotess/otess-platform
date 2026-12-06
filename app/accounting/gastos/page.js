@@ -68,6 +68,7 @@ export default async function GastosPage(props) {
     parking: t("expenseCategories.parking"),
     equipos: t("expenseCategories.equipos"),
     meals: t("expenseCategories.meals"),
+    suscripciones: t("expenseCategories.suscripciones"),
     otro: t("expenseCategories.otro"),
   };
 

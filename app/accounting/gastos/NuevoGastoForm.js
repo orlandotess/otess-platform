@@ -13,6 +13,7 @@ const expenseCategoryDefs = [
   { value: 'parking', key: 'parking' },
   { value: 'equipos', key: 'equipos' },
   { value: 'meals', key: 'meals' },
+  { value: 'suscripciones', key: 'suscripciones' },
   { value: 'otro', key: 'otro' },
 ];
 
@@ -33,6 +34,7 @@ export default function NuevoGastoForm({ jobs = [], onSaved, onCancel }) {
   const [photoFile, setPhotoFile] = useState(null);
   const [photoPreview, setPhotoPreview] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
@@ -51,6 +53,7 @@ export default function NuevoGastoForm({ jobs = [], onSaved, onCancel }) {
   async function save() {
     if (!form.description.trim() || !form.amount) return;
     setSaving(true);
+    setError('');
     let receiptPath = null;
     if (photoFile) {
       const ext = photoFile.name.split('.').pop();
@@ -58,7 +61,7 @@ export default function NuevoGastoForm({ jobs = [], onSaved, onCancel }) {
       const { path: finalPath, error: upErr } = await uploadJobPhoto(path, photoFile);
       if (!upErr) receiptPath = finalPath;
     }
-    const { data } = await supabase.from('expenses').insert([{
+    const { data, error: err } = await supabase.from('expenses').insert([{
       job_id: jobId || null,
       category: form.category,
       description: form.description.trim(),
@@ -68,6 +71,7 @@ export default function NuevoGastoForm({ jobs = [], onSaved, onCancel }) {
       receipt_url: receiptPath,
     }]).select('*, jobs(title, job_number)').single();
     setSaving(false);
+    if (err) { setError(err.message); return; }
     // La tabla enseña el recibo con URLs firmadas que arma el servidor; la fila
     // recién insertada no pasa por ahí, así que se firman aquí para que la
     // miniatura salga sin recargar la página.
@@ -118,6 +122,8 @@ export default function NuevoGastoForm({ jobs = [], onSaved, onCancel }) {
           </datalist>
         </div>
       </div>
+
+      {error && <p style={{ color: 'var(--warn)', fontSize: 13, marginBottom: 12 }}>{error}</p>}
 
       {photoPreview && (
         <img src={photoPreview} alt={t('receiptAlt')} style={{ width: 100, height: 100, objectFit: 'cover', borderRadius: 8, marginBottom: 12 }} />

@@ -560,6 +560,7 @@
         "parking": "Parking",
         "equipos": "Equipos",
         "meals": "Meals",
+        "suscripciones": "Suscripciones",
         "otro": "Otro"
       },
       "info": {
@@ -3187,6 +3188,7 @@
         "parking": "Parking",
         "equipos": "Equipos",
         "meals": "Meals",
+        "suscripciones": "Suscripciones",
         "otro": "Otro"
       }
     },
@@ -3220,6 +3222,7 @@
         "parking": "Parking",
         "equipos": "Equipos",
         "meals": "Meals",
+        "suscripciones": "Suscripciones",
         "otro": "Otro"
       },
       "viewReceipt": "Abrir recibo",
@@ -3266,6 +3269,7 @@
         "parking": "Parking",
         "equipos": "Equipos",
         "meals": "Meals",
+        "suscripciones": "Suscripciones",
         "otro": "Otro"
       }
     },
@@ -3294,6 +3298,7 @@
         "parking": "Parking",
         "equipos": "Equipos",
         "meals": "Meals",
+        "suscripciones": "Suscripciones",
         "otro": "Otro"
       }
     },
@@ -3327,6 +3332,7 @@
         "parking": "Parking",
         "equipos": "Equipos",
         "meals": "Meals",
+        "suscripciones": "Suscripciones",
         "otro": "Otro"
       }
     },
@@ -3343,6 +3349,7 @@
         "parking": "Parking",
         "equipos": "Equipos",
         "meals": "Meals",
+        "suscripciones": "Suscripciones",
         "otro": "Otro"
       }
     },
@@ -3929,6 +3936,7 @@
         "parking": "Parking",
         "equipos": "Equipos",
         "meals": "Meals",
+        "suscripciones": "Suscripciones",
         "otro": "Otro"
       }
     }
