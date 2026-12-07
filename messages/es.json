@@ -655,7 +655,9 @@
       "technicians": {
         "assignedTitle": "Técnicos asignados",
         "none": "Sin técnicos asignados.",
-        "addPlaceholder": "— Agregar técnico —"
+        "addPlaceholder": "— Agregar técnico —",
+        "selectHint": "Marca uno o más técnicos para asignarlos:",
+        "assignSelected": "+ Asignar ({count})"
       },
       "planos": {
         "title": "Planos",

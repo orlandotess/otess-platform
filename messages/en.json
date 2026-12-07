@@ -655,7 +655,9 @@
       "technicians": {
         "assignedTitle": "Assigned technicians",
         "none": "No technicians assigned.",
-        "addPlaceholder": "— Add technician —"
+        "addPlaceholder": "— Add technician —",
+        "selectHint": "Check one or more technicians to assign:",
+        "assignSelected": "+ Assign ({count})"
       },
       "planos": {
         "title": "Plans",

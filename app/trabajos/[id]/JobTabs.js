@@ -92,7 +92,7 @@ export default function JobTabs({ job, items, technicians, notes, checklist, che
   const [status, setStatus] = useState(job.status);
   const [billTo, setBillTo] = useState(job.bill_to ?? 'person');
   const [assignedTechs, setAssignedTechs] = useState(jobTechnicians);
-  const [addingTech, setAddingTech] = useState('');
+  const [addingTechs, setAddingTechs] = useState([]);
   const [savingTech, setSavingTech] = useState(false);
   const [generatingPO, setGeneratingPO] = useState(false);
 
@@ -126,25 +126,32 @@ export default function JobTabs({ job, items, technicians, notes, checklist, che
     }
   }
 
-  async function addTechnician(techId) {
-    if (!techId) return;
+  function toggleAddingTech(techId) {
+    setAddingTechs(prev => prev.includes(techId) ? prev.filter(id => id !== techId) : [...prev, techId]);
+  }
+
+  async function addTechnicians(techIds) {
+    const ids = techIds.filter(id => id && !assignedTechs.some(at => at.technician_id === id));
+    if (!ids.length) return;
     setSavingTech(true);
     // Say so when the insert fails. Swallowing the error only cleared the
-    // dropdown, which reads as "this job won't let me assign anybody" --
-    // keep the pick in place instead, so the retry is one click away.
-    const { data, error } = await supabase.from('job_technicians').insert([{ job_id: job.id, technician_id: techId }]).select('*, technicians(name)').single();
+    // selection, which reads as "this job won't let me assign anybody" --
+    // keep the picks in place instead, so the retry is one click away.
+    const { data, error } = await supabase.from('job_technicians').insert(ids.map(technician_id => ({ job_id: job.id, technician_id }))).select('*, technicians(name)');
     setSavingTech(false);
     if (error) {
       alert(t('alerts.assignTechError', { error: error.message }));
       return;
     }
-    setAssignedTechs(prev => [...prev, data]);
-    fetch('/api/trabajos/notify-assignment', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ jobId: job.id, technicianId: techId }),
-    }).catch(() => {});
-    setAddingTech('');
+    setAssignedTechs(prev => [...prev, ...(data ?? [])]);
+    ids.forEach(techId => {
+      fetch('/api/trabajos/notify-assignment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jobId: job.id, technicianId: techId }),
+      }).catch(() => {});
+    });
+    setAddingTechs([]);
   }
 
   async function removeTechnician(rowId) {
@@ -2160,17 +2167,29 @@ export default function JobTabs({ job, items, technicians, notes, checklist, che
                   ))}
                 </div>
               )}
-              <div style={{ display: 'flex', gap: 8 }}>
-                <select value={addingTech} onChange={e => setAddingTech(e.target.value)} style={{ flex: 1, padding: '8px 12px', border: '1.5px solid var(--border)', borderRadius: 8, fontSize: 13, fontFamily: 'inherit' }}>
-                  <option value="">{t('technicians.addPlaceholder')}</option>
-                  {technicians.filter(tech => !assignedTechs.some(at => at.technician_id === tech.id)).map(tech => (
-                    <option key={tech.id} value={tech.id}>{tech.name}</option>
-                  ))}
-                </select>
-                <button onClick={() => addTechnician(addingTech)} disabled={!addingTech || savingTech} className="btn btn-primary" style={{ fontSize: 13, padding: '8px 14px' }}>
-                  {savingTech ? '...' : '+'}
-                </button>
-              </div>
+              {(() => {
+                const available = technicians.filter(tech => !assignedTechs.some(at => at.technician_id === tech.id));
+                if (available.length === 0) return null;
+                return (
+                  <div>
+                    <p style={{ color: 'var(--muted)', fontSize: 12, marginBottom: 8 }}>{t('technicians.selectHint')}</p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+                      {available.map(tech => {
+                        const checked = addingTechs.includes(tech.id);
+                        return (
+                          <label key={tech.id} className="hover-lift" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', background: checked ? 'var(--navy-fill)' : 'var(--surface)', color: checked ? '#fff' : 'var(--navy)', border: '1.5px solid var(--border)', borderRadius: 20, fontSize: 13, cursor: 'pointer', userSelect: 'none' }}>
+                            <input type="checkbox" checked={checked} onChange={() => toggleAddingTech(tech.id)} style={{ margin: 0 }} />
+                            {tech.name}
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <button onClick={() => addTechnicians(addingTechs)} disabled={addingTechs.length === 0 || savingTech} className="btn btn-primary" style={{ fontSize: 13, padding: '8px 14px', width: '100%', justifyContent: 'center' }}>
+                      {savingTech ? '...' : t('technicians.assignSelected', { count: addingTechs.length })}
+                    </button>
+                  </div>
+                );
+              })()}
               </div>
             </div>
             <div className="card">
