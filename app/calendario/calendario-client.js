@@ -453,8 +453,10 @@ export default function CalendarioClient({ jobs, technicians, visits, calendarEv
   const getJobsForDate = (dateStr) =>
     filteredJobs.filter(j => {
       const start = j.scheduled_start?.slice(0, 10);
-      const end = j.scheduled_end?.slice(0, 10);
-      return start && end && start <= dateStr && dateStr <= end;
+      // A job with a start but no end still belongs on its start day; requiring
+      // both hid jobs that were scheduled with only a start time.
+      const end = j.scheduled_end?.slice(0, 10) ?? start;
+      return start && start <= dateStr && dateStr <= end;
     });
 
   const getVisitsForDate = (dateStr) =>
