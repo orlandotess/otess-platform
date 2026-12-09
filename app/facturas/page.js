@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 import { supabaseServer as supabase } from '../../lib/supabase';
+import { fetchPropertySearchTextById } from '../../lib/propertySearch';
 import { formatDatePR, formatTimePR } from '../../lib/datetimeLocal';
 import Sidebar from '../Sidebar';
 import Link from 'next/link';
@@ -85,7 +86,7 @@ export default async function FacturasPage(props) {
   const [{ data: invoices }, { data: views }] = await Promise.all([
     supabase
       .from('invoices')
-      .select('id, invoice_number, status, total, issued_at, due_at, reminders_paused_at, clients(name)')
+      .select('id, invoice_number, status, total, issued_at, due_at, reminders_paused_at, property_id, clients(name)')
       .order('created_at', { ascending: false }),
     supabase
       .from('invoice_views')
@@ -113,12 +114,13 @@ export default async function FacturasPage(props) {
   const totalOverdue = sum(overdueInvoices);
   const totalPaid = sum(paidInvoices);
 
+  const propertyText = q ? await fetchPropertySearchTextById(supabase, all.map(i => i.property_id)) : {};
   const byStatus = filter === 'todas' ? all : all.filter(FILTERS[filter](today));
-  // Búsqueda por cliente (o número de factura); todas las palabras deben aparecer.
+  // Búsqueda por cliente, número de factura o propiedad; todas las palabras deben aparecer.
   const words = norm(q).split(/\s+/).filter(Boolean);
   const visible = words.length
     ? byStatus.filter(inv => {
-        const haystack = norm(`${inv.clients?.name ?? ''} ${inv.invoice_number ?? ''}`);
+        const haystack = norm(`${inv.clients?.name ?? ''} ${inv.invoice_number ?? ''} ${propertyText[inv.property_id] ?? ''}`);
         return words.every(w => haystack.includes(w));
       })
     : byStatus;

@@ -871,7 +871,7 @@
         "matching": "matching “{search}”",
         "noResults": "No results for “{search}”."
       },
-      "searchPlaceholder": "Search by client or invoice #..."
+      "searchPlaceholder": "Search by client, invoice #, or property..."
     },
     "recurringList": {
       "title": "Recurring invoices",
@@ -1689,7 +1689,7 @@
       }
     },
     "listTable": {
-      "searchPlaceholder": "Search client, company, or contact...",
+      "searchPlaceholder": "Search client, company, contact, or property...",
       "noResults": "No results for \"{search}\".",
       "columns": {
         "name": "Name",
@@ -1925,7 +1925,7 @@
       },
       "jobs": {
         "title": "Jobs",
-        "searchPlaceholder": "Search job #, title, or status...",
+        "searchPlaceholder": "Search job #, title, property, or status...",
         "newJob": "+ New job",
         "empty": "No jobs for this client.",
         "noResults": "No results for \"{search}\".",
@@ -1937,7 +1937,7 @@
       "invoices": {
         "newInvoice": "+ New invoice",
         "title": "Invoices",
-        "searchPlaceholder": "Search invoice #, job, or status...",
+        "searchPlaceholder": "Search invoice #, job, property, or status...",
         "varianceTitle": "⚠️ Amount collected doesn't match the expected net",
         "varianceNetoEsperadoLabel": "Expected net (total minus retention per invoice, capped at amount collected):",
         "varianceCobradoLabel": "Collected:",
@@ -1977,7 +1977,7 @@
       },
       "proposals": {
         "title": "Proposals",
-        "searchPlaceholder": "Search proposal #, title, or status...",
+        "searchPlaceholder": "Search proposal #, title, property, or status...",
         "newProposal": "+ New proposal",
         "empty": "No proposals for this client.",
         "noResults": "No results for \"{search}\".",
@@ -3211,7 +3211,7 @@
     "gastosClient": {
       "confirmDelete": "Delete this expense?",
       "header": "Expense log — {period}",
-      "searchPlaceholder": "Search description, vendor, or job...",
+      "searchPlaceholder": "Search description, vendor, job, or property...",
       "addButton": "+ Add expense",
       "cancelButton": "Cancel",
       "emptyForPeriod": "No expenses recorded for {period}.",
@@ -3416,7 +3416,7 @@
       }
     },
     "facturasReportTable": {
-      "searchPlaceholder": "Search invoice # or client...",
+      "searchPlaceholder": "Search invoice #, client, or property...",
       "empty": "No invoices for this period.",
       "noResults": "No results for \"{search}\".",
       "columns": {
@@ -3485,7 +3485,7 @@
     "ivuInvoiceTable": {
       "detailTitle": "Detail by invoice",
       "partialShare": "{pct}% collected",
-      "searchPlaceholder": "Search invoice # or client...",
+      "searchPlaceholder": "Search invoice #, client, or property...",
       "empty": "No invoices for this period.",
       "noResults": "No results for \"{search}\".",
       "columns": {
@@ -4222,7 +4222,7 @@
       "companyBtn": "⚙ Company",
       "newInvoice": "+ New invoice",
       "newProposal": "+ New proposal",
-      "searchPlaceholder": "Search proposal #, title, client, or status...",
+      "searchPlaceholder": "Search proposal #, title, client, property, or status...",
       "noResults": "No results for \"{search}\".",
       "empty": {
         "archived": "No archived proposals.",
@@ -4683,7 +4683,7 @@
   },
   "planos": {
     "listClient": {
-      "searchPlaceholder": "Search plan, client, or job...",
+      "searchPlaceholder": "Search plan, client, job, or property...",
       "noResults": "No results for \"{search}\".",
       "unassigned": "Unassigned"
     },
@@ -5070,7 +5070,7 @@
     },
     "dispatchJobsPanel": {
       "title": "No date",
-      "searchPlaceholder": "Search job or client...",
+      "searchPlaceholder": "Search job, client, or property...",
       "emptyNone": "No jobs without a date.",
       "emptySearch": "No results for \"{search}\"."
     },

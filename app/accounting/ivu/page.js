@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 import { supabaseServer as supabase } from '../../../lib/supabase';
+import { fetchPropertySearchTextById } from '../../../lib/propertySearch';
 import Sidebar from '../../Sidebar';
 import Link from 'next/link';
 import ExportIVUButton from './ExportIVUButton';
@@ -42,7 +43,7 @@ export default async function AccountingIVU(props) {
   const [{ data: allInvoices }, { data: ivuPayments }] = await Promise.all([
     supabase
       .from('invoices')
-      .select('id, invoice_number, issued_at, status, total, subtotal_labor, tax_labor, subtotal_products, tax_products, clients(name, client_type)')
+      .select('id, invoice_number, issued_at, status, total, subtotal_labor, tax_labor, subtotal_products, tax_products, property_id, clients(name, client_type)')
       .neq('status', 'cancelled')
       .order('issued_at', { ascending: false }),
     supabase.from('ivu_payments').select('*').eq('year', year),
@@ -81,6 +82,7 @@ export default async function AccountingIVU(props) {
   const invoices = Object.entries(periodByInvoice)
     .map(([id, row]) => ({ ...invoiceById[id], paid_at: row.lastDate, ivuFraction: row.fraction }))
     .sort((a, b) => (b.paid_at > a.paid_at ? 1 : -1));
+  const ivuPropertyText = await fetchPropertySearchTextById(supabase, invoices.map(i => i.property_id));
 
   const fmt = n => `$${Number(n ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const pct = n => `${(Number(n ?? 0) * 100).toFixed(1)}%`;
@@ -273,7 +275,7 @@ export default async function AccountingIVU(props) {
 
         {/* Per invoice detail */}
         <IVUInvoiceTableClient
-          invoices={invoices ?? []}
+          invoices={(invoices ?? []).map(i => ({ ...i, propertySearch: ivuPropertyText[i.property_id] ?? '' }))}
           periodLabel={month !== null ? `${months[month]} ${year}` : `${year}`}
         />
 

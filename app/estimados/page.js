@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 import { supabaseServer as supabase } from '../../lib/supabase';
+import { fetchPropertySearchTextById } from '../../lib/propertySearch';
 import { formatDatePR, formatTimePR } from '../../lib/datetimeLocal';
 import Sidebar from '../Sidebar';
 import Link from 'next/link';
@@ -43,11 +44,7 @@ export default async function EstimadosPage(props) {
 
   // Propiedades de los estimados, para que el buscador encuentre por nombre,
   // calle o ciudad de la propiedad.
-  const propertyIds = [...new Set((allEstimates ?? []).map(e => e.property_id).filter(Boolean))];
-  const { data: estProperties } = propertyIds.length
-    ? await supabase.from('client_properties').select('id, name, street, city').in('id', propertyIds)
-    : { data: [] };
-  const propertyById = Object.fromEntries((estProperties ?? []).map(p => [p.id, p]));
+  const propertyText = await fetchPropertySearchTextById(supabase, (allEstimates ?? []).map(e => e.property_id));
 
   const archivedCount = (allEstimates ?? []).filter(e => e.archived_at).length;
   const estimates = (allEstimates ?? []).filter(e => showArchived ? !!e.archived_at : !e.archived_at);
@@ -73,7 +70,7 @@ export default async function EstimadosPage(props) {
       estimate_number: est.estimate_number,
       title: est.title,
       clientName: est.clients?.name ?? null,
-      propertySearch: [propertyById[est.property_id]?.name, propertyById[est.property_id]?.street, propertyById[est.property_id]?.city].filter(Boolean).join(' '),
+      propertySearch: propertyText[est.property_id] ?? '',
       statusCls: b.cls,
       statusLabel: t(`status.${b.key}`),
       issued_at: est.issued_at,

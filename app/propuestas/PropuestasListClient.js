@@ -16,6 +16,7 @@ export default function PropuestasListClient({ proposals }) {
         (p.proposal_number ?? '').toLowerCase().includes(query) ||
         (p.title ?? '').toLowerCase().includes(query) ||
         (p.clientName ?? '').toLowerCase().includes(query) ||
+        (p.propertySearch ?? '').toLowerCase().includes(query) ||
         (p.statusLabel ?? '').toLowerCase().includes(query))
     : proposals;
 

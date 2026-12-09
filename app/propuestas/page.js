@@ -3,6 +3,7 @@ export const revalidate = 0;
 
 import Link from 'next/link';
 import { supabaseServer as supabase } from '../../lib/supabase';
+import { fetchPropertySearchTextById } from '../../lib/propertySearch';
 import { sumBillableLineItems } from '../../lib/proposalLineItemTotal';
 import Sidebar from '../Sidebar';
 import PropuestasListClient from './PropuestasListClient';
@@ -19,7 +20,7 @@ export default async function PropuestasPage(props) {
 
   const { data: proposals } = await supabase
     .from('proposals')
-    .select('id, proposal_number, title, status, valid_until, archived_at, created_at, sent_at, approved_at, clients(name), proposal_options(id, name, is_recommended, proposal_line_items(id, quantity, unit_price, parent_item_id, combine_price))')
+    .select('id, proposal_number, title, status, valid_until, archived_at, created_at, sent_at, approved_at, property_id, clients(name), proposal_options(id, name, is_recommended, proposal_line_items(id, quantity, unit_price, parent_item_id, combine_price))')
     .order('created_at', { ascending: false });
 
   const today = new Date().toISOString().split('T')[0];
@@ -33,6 +34,7 @@ export default async function PropuestasPage(props) {
   const archivedCount = (proposals ?? []).filter(p => p.archived_at).length;
   const visible = (proposals ?? []).filter(p => showArchived ? !!p.archived_at : !p.archived_at);
 
+  const propertyText = await fetchPropertySearchTextById(supabase, visible.map(p => p.property_id));
   const rows = visible.map(p => {
     const totals = (p.proposal_options ?? []).map(o => ({
       name: o.name,
@@ -43,6 +45,7 @@ export default async function PropuestasPage(props) {
       title: p.title,
       proposal_number: p.proposal_number,
       clientName: p.clients?.name ?? null,
+      propertySearch: propertyText[p.property_id] ?? '',
       statusCls: STATUS_BADGE[p.status] ?? 'badge-gray',
       statusLabel: STATUS_KEYS.has(p.status) ? t(`status.${p.status}`) : p.status,
       totalsText: totals.map(opt => `${opt.name}: $${opt.total.toLocaleString('en-US', { minimumFractionDigits: 2 })}`).join('  ·  '),

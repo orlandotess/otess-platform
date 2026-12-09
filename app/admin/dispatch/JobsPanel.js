@@ -14,7 +14,8 @@ export default function JobsPanel({ jobs, technicians = [] }) {
   const visible = query
     ? jobs.filter(j =>
         (j.title ?? '').toLowerCase().includes(query) ||
-        (j.clients?.name ?? '').toLowerCase().includes(query))
+        (j.clients?.name ?? '').toLowerCase().includes(query) ||
+        [j.property_name, j.street, j.city].filter(Boolean).join(' ').toLowerCase().includes(query))
     : jobs;
 
   return (

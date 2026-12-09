@@ -100,7 +100,7 @@ export default async function GastosPage(props) {
 
   const [{ data: expenses }, { data: jobs }] = await Promise.all([
     supabase.from("expenses")
-      .select("*, jobs(title, job_number)")
+      .select("*, jobs(title, job_number, property_name, street, city)")
       .gte("expense_date", dateStart)
       .lte("expense_date", dateEnd)
       .order("expense_date", { ascending: false }),

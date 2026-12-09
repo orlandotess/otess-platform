@@ -13,7 +13,8 @@ export default function PlanosListClient({ plans }) {
     ? plans.filter(p =>
         (p.name ?? '').toLowerCase().includes(query) ||
         (p.clients?.name ?? '').toLowerCase().includes(query) ||
-        (p.jobs?.title ?? '').toLowerCase().includes(query))
+        (p.jobs?.title ?? '').toLowerCase().includes(query) ||
+        [p.jobs?.property_name, p.jobs?.street, p.jobs?.city].filter(Boolean).join(' ').toLowerCase().includes(query))
     : plans;
 
   return (

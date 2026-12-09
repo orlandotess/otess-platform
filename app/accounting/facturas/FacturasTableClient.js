@@ -35,7 +35,7 @@ export default function FacturasTableClient({ invs, totalFacturado, collectedByI
     ? 0
     : Math.max(Number(inv.total ?? 0) - cobrado(inv) - retenido(inv), 0);
   const visible = query
-    ? invs.filter(inv => inv.invoice_number?.toLowerCase().includes(query) || clientDisplay(inv).toLowerCase().includes(query))
+    ? invs.filter(inv => inv.invoice_number?.toLowerCase().includes(query) || clientDisplay(inv).toLowerCase().includes(query) || (inv.propertySearch ?? '').toLowerCase().includes(query))
     : invs;
   // Footer totals exclude draft/cancelled so they match the Facturado/
   // Cobrado/Retenido/Pendiente stat cards above (same basis as page.js) —

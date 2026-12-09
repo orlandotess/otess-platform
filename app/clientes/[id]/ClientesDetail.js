@@ -9,6 +9,7 @@ import { formatDateTimePR, formatDatePR } from '../../../lib/datetimeLocal';
 import { uploadJobPhoto } from '../../../lib/uploadJobPhoto';
 import { sumBillableLineItems } from '../../../lib/proposalLineItemTotal';
 import SearchBox from '../../SearchBox';
+import { propertySearchText } from '../../../lib/propertySearch';
 import ClientCredentials from '../../components/ClientCredentials';
 import { CONTACT_ROLES } from '../../../lib/contactRoles';
 
@@ -269,6 +270,7 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
       ? jobs.filter(j =>
           j.job_number?.toLowerCase().includes(query) ||
           j.title?.toLowerCase().includes(query) ||
+          [j.property_name, j.street, j.city].filter(Boolean).join(' ').toLowerCase().includes(query) ||
           (statusJob[j.status]?.label ?? '').toLowerCase().includes(query)
         )
       : jobs;
@@ -1388,7 +1390,8 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
               ? invoices.filter(inv =>
                   inv.invoice_number?.toLowerCase().includes(query) ||
                   (statusInv[inv.status]?.label ?? '').toLowerCase().includes(query) ||
-                  (jobsById[inv.job_id]?.title ?? '').toLowerCase().includes(query)
+                  (jobsById[inv.job_id]?.title ?? '').toLowerCase().includes(query) ||
+                  propertySearchText(propertiesById[inv.property_id]).toLowerCase().includes(query)
                 )
               : invoices;
             const balanceOf = inv => invoiceBalances[inv.id] ?? 0;
@@ -1580,6 +1583,7 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
           ? proposals.filter(p =>
               p.proposal_number?.toLowerCase().includes(proposalQuery) ||
               p.title?.toLowerCase().includes(proposalQuery) ||
+              propertySearchText(properties.find(pr => pr.id === p.property_id)).toLowerCase().includes(proposalQuery) ||
               (statusProp[p.status]?.label ?? '').toLowerCase().includes(proposalQuery)
             )
           : proposals;
@@ -1634,10 +1638,7 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
           ? estimates.filter(e =>
               e.estimate_number?.toLowerCase().includes(estimateQuery) ||
               e.title?.toLowerCase().includes(estimateQuery) ||
-              (() => {
-                const p = properties.find(pr => pr.id === e.property_id);
-                return [p?.name, p?.street, p?.city].filter(Boolean).join(' ').toLowerCase().includes(estimateQuery);
-              })() ||
+              propertySearchText(properties.find(pr => pr.id === e.property_id)).toLowerCase().includes(estimateQuery) ||
               (statusEst[e.status]?.label ?? '').toLowerCase().includes(estimateQuery)
             )
           : estimates;

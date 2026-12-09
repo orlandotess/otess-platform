@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 import { supabaseServer as supabase } from '../../lib/supabase';
+import { fetchPropertySearchTextByClient } from '../../lib/propertySearch';
 import Sidebar from '../Sidebar';
 import Link from 'next/link';
 import ClientesTableClient from './ClientesTableClient';
@@ -13,6 +14,8 @@ export default async function ClientesPage() {
     .from('clients')
     .select('id, name, client_type, email, phone, company')
     .order('name');
+
+  const propertyTextByClient = await fetchPropertySearchTextByClient(supabase);
 
   return (
     <div className="admin-shell ds-clientes">
@@ -32,7 +35,7 @@ export default async function ClientesPage() {
             </div>
           </div>
         ) : (
-          <ClientesTableClient clients={clients} />
+          <ClientesTableClient clients={clients.map(c => ({ ...c, propertySearch: propertyTextByClient[c.id] ?? '' }))} />
         )}
       </main>
     </div>

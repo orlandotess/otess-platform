@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 import { supabaseServer as supabase } from '../../../lib/supabase';
+import { fetchPropertySearchTextById } from '../../../lib/propertySearch';
 import Sidebar from '../../Sidebar';
 import Link from 'next/link';
 import FacturasTableClient from './FacturasTableClient';
@@ -77,7 +78,7 @@ export default async function AccountingFacturas(props) {
   const today = nowPR().toISOString().slice(0, 10);
 
   let query = supabase.from('invoices')
-    .select('id, invoice_number, status, bill_to, subtotal_products, tax_products, subtotal_labor, tax_labor, total, issued_at, due_at, reminders_paused_at, clients(name, company, client_type)')
+    .select('id, invoice_number, status, bill_to, subtotal_products, tax_products, subtotal_labor, tax_labor, total, issued_at, due_at, reminders_paused_at, property_id, clients(name, company, client_type)')
     .gte('issued_at', dateStart)
     .lte('issued_at', dateEnd)
     .order('issued_at', { ascending: false });
@@ -86,7 +87,8 @@ export default async function AccountingFacturas(props) {
   else if (status !== 'all') query = query.eq('status', status);
 
   const { data: invoices } = await query;
-  const invs = invoices ?? [];
+  const propertyText = await fetchPropertySearchTextById(supabase, (invoices ?? []).map(i => i.property_id));
+  const invs = (invoices ?? []).map(i => ({ ...i, propertySearch: propertyText[i.property_id] ?? '' }));
   const fmt = n => `$${Number(n ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   const invoiceIds = invs.map(i => i.id);

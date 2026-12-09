@@ -97,7 +97,8 @@ export default function GastosClient({ expenses: initial, jobs, periodLabel, cat
         (r.description ?? '').toLowerCase().includes(query) ||
         (r.vendor ?? '').toLowerCase().includes(query) ||
         (r.jobs?.title ?? '').toLowerCase().includes(query) ||
-        (r.jobs?.job_number ?? '').toLowerCase().includes(query))
+        (r.jobs?.job_number ?? '').toLowerCase().includes(query) ||
+        [r.jobs?.property_name, r.jobs?.street, r.jobs?.city].filter(Boolean).join(' ').toLowerCase().includes(query))
     : rows;
   const visibleTotal = visibleRows.reduce((sum, r) => sum + Number(r.amount ?? 0), 0);
 

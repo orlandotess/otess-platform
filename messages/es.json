@@ -871,7 +871,7 @@
         "matching": "que coinciden con «{search}»",
         "noResults": "Sin resultados para «{search}»."
       },
-      "searchPlaceholder": "Buscar por cliente o # de factura..."
+      "searchPlaceholder": "Buscar por cliente, # de factura o propiedad..."
     },
     "recurringList": {
       "title": "Facturas recurrentes",
@@ -1689,7 +1689,7 @@
       }
     },
     "listTable": {
-      "searchPlaceholder": "Buscar cliente, empresa o contacto...",
+      "searchPlaceholder": "Buscar cliente, empresa, contacto o propiedad...",
       "noResults": "Sin resultados para \"{search}\".",
       "columns": {
         "name": "Nombre",
@@ -1925,7 +1925,7 @@
       },
       "jobs": {
         "title": "Trabajos",
-        "searchPlaceholder": "Buscar # trabajo, título o estado...",
+        "searchPlaceholder": "Buscar # trabajo, título, propiedad o estado...",
         "newJob": "+ Nuevo trabajo",
         "empty": "No hay trabajos para este cliente.",
         "noResults": "Sin resultados para \"{search}\".",
@@ -1937,7 +1937,7 @@
       "invoices": {
         "newInvoice": "+ Nueva factura",
         "title": "Facturas",
-        "searchPlaceholder": "Buscar # factura, trabajo o estado...",
+        "searchPlaceholder": "Buscar # factura, trabajo, propiedad o estado...",
         "varianceTitle": "⚠️ El cobrado no cuadra con el neto esperado",
         "varianceNetoEsperadoLabel": "Neto esperado (total − retención de cada factura, tope por lo cobrado):",
         "varianceCobradoLabel": "Cobrado:",
@@ -1977,7 +1977,7 @@
       },
       "proposals": {
         "title": "Propuestas",
-        "searchPlaceholder": "Buscar # propuesta, título o estado...",
+        "searchPlaceholder": "Buscar # propuesta, título, propiedad o estado...",
         "newProposal": "+ Nueva propuesta",
         "empty": "No hay propuestas para este cliente.",
         "noResults": "Sin resultados para \"{search}\".",
@@ -3211,7 +3211,7 @@
     "gastosClient": {
       "confirmDelete": "¿Eliminar este gasto?",
       "header": "Registro de gastos — {period}",
-      "searchPlaceholder": "Buscar descripción, suplidor o trabajo...",
+      "searchPlaceholder": "Buscar descripción, suplidor, trabajo o propiedad...",
       "addButton": "+ Agregar gasto",
       "cancelButton": "Cancelar",
       "emptyForPeriod": "No hay gastos registrados para {period}.",
@@ -3416,7 +3416,7 @@
       }
     },
     "facturasReportTable": {
-      "searchPlaceholder": "Buscar # factura o cliente...",
+      "searchPlaceholder": "Buscar # factura, cliente o propiedad...",
       "empty": "No hay facturas para este período.",
       "noResults": "Sin resultados para \"{search}\".",
       "columns": {
@@ -3485,7 +3485,7 @@
     "ivuInvoiceTable": {
       "detailTitle": "Detalle por factura",
       "partialShare": "{pct}% cobrado",
-      "searchPlaceholder": "Buscar # factura o cliente...",
+      "searchPlaceholder": "Buscar # factura, cliente o propiedad...",
       "empty": "No hay facturas para este período.",
       "noResults": "Sin resultados para \"{search}\".",
       "columns": {
@@ -4222,7 +4222,7 @@
       "companyBtn": "⚙ Empresa",
       "newInvoice": "+ Nueva factura",
       "newProposal": "+ Nueva propuesta",
-      "searchPlaceholder": "Buscar # propuesta, título, cliente o estado...",
+      "searchPlaceholder": "Buscar # propuesta, título, cliente, propiedad o estado...",
       "noResults": "Sin resultados para \"{search}\".",
       "empty": {
         "archived": "No hay propuestas archivadas.",
@@ -4683,7 +4683,7 @@
   },
   "planos": {
     "listClient": {
-      "searchPlaceholder": "Buscar plano, cliente o trabajo...",
+      "searchPlaceholder": "Buscar plano, cliente, trabajo o propiedad...",
       "noResults": "Sin resultados para \"{search}\".",
       "unassigned": "Sin asignar"
     },
@@ -5070,7 +5070,7 @@
     },
     "dispatchJobsPanel": {
       "title": "Sin fecha",
-      "searchPlaceholder": "Buscar job o cliente...",
+      "searchPlaceholder": "Buscar job, cliente o propiedad...",
       "emptyNone": "No hay jobs sin fecha.",
       "emptySearch": "Sin resultados para \"{search}\"."
     },

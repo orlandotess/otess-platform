@@ -11,7 +11,7 @@ export default async function PlanosPage() {
   const t = await getTranslations('planos.list');
   const { data: plans } = await supabase
     .from('floor_plans')
-    .select('id, name, rendered_image_path, updated_at, clients(name), jobs(title)')
+    .select('id, name, rendered_image_path, updated_at, clients(name), jobs(title, property_name, street, city)')
     .order('updated_at', { ascending: false });
 
   const withThumbs = await Promise.all((plans ?? []).map(async p => {

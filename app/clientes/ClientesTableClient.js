@@ -14,7 +14,8 @@ export default function ClientesTableClient({ clients }) {
         (c.name ?? '').toLowerCase().includes(query) ||
         (c.company ?? '').toLowerCase().includes(query) ||
         (c.email ?? '').toLowerCase().includes(query) ||
-        (c.phone ?? '').toLowerCase().includes(query))
+        (c.phone ?? '').toLowerCase().includes(query) ||
+        (c.propertySearch ?? '').toLowerCase().includes(query))
     : clients;
 
   return (

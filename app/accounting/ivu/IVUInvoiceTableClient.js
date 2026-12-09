@@ -32,7 +32,7 @@ export default function IVUInvoiceTableClient({ invoices, periodLabel, hideClien
 
   const query = search.trim().toLowerCase();
   const visible = query
-    ? invoices.filter(inv => inv.invoice_number?.toLowerCase().includes(query) || (inv.clients?.name ?? '').toLowerCase().includes(query))
+    ? invoices.filter(inv => inv.invoice_number?.toLowerCase().includes(query) || (inv.clients?.name ?? '').toLowerCase().includes(query) || (inv.propertySearch ?? '').toLowerCase().includes(query))
     : invoices;
 
   return (
