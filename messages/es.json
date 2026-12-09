@@ -1676,6 +1676,12 @@
       "tecnico": "Técnico / IT",
       "acceso": "Acceso al sitio",
       "emergencias": "Emergencias"
+    },
+    "backLink": {
+      "estimates": "Estimados",
+      "proposals": "Propuestas",
+      "invoices": "Facturas",
+      "jobs": "Trabajos"
     }
   },
   "clientes": {

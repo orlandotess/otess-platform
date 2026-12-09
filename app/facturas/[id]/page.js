@@ -8,6 +8,7 @@ import { supabaseServer as supabase } from '../../../lib/supabase';
 import { fallbackLineItems } from '../../../lib/ivu';
 import { displayTitle } from '../../../lib/lineItemTitle';
 import Sidebar from '../../Sidebar';
+import BackLink from '../../components/BackLink';
 import InvoiceActions from './InvoiceActions';
 import PaymentsTable from './PaymentsTable';
 import ThumbImg from '../../components/ThumbImg';
@@ -17,8 +18,10 @@ const IMAGE_PATH = /\.(jpe?g|png|gif|webp|heic|heif)$/i;
 
 export default async function FacturaDetail(props) {
   const params = await props.params;
+  const searchParams = await props.searchParams;
   const { id } = params;
   const t = await getTranslations('facturas.detail');
+  const tBack = await getTranslations('shared.backLink');
 
   const [{ data: inv }, { data: items }, { data: payments }, { data: internalAttachments }, { data: invoiceRetenciones }, { data: scheduledEmails }] = await Promise.all([
     supabase.from('invoices').select('*, client_id, clients(name, email, phone, company, client_type, client_addresses(*), client_properties(*)), jobs(id, title, client_properties(*))').eq('id', id).single(),
@@ -144,6 +147,7 @@ export default async function FacturaDetail(props) {
     <div className="admin-shell ds-facturas">
       <Sidebar />
       <main className="main-content">
+        <BackLink searchParams={searchParams} clientId={inv.client_id} clientName={inv.clients?.name} clientTab="invoices" listHref="/facturas" listLabel={tBack('invoices')} />
         <div className="page-header">
           <div>
             <div className="page-title">{inv.invoice_number}</div>

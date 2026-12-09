@@ -199,7 +199,7 @@ async function resolveShortLink(url) {
   }
 }
 
-export default function ClientesDetail({ client, jobs, invoices, payments = [], retenciones = [], scheduleDays = [], calendarEvents = [], tasks = [], properties: initProps, contacts: initContacts, propertyContacts: initPropertyContacts = [], proposals, estimates = [], internalNotes: initInternalNotes, serviceTickets = [], currentRole, invoiceReconciliation }) {
+export default function ClientesDetail({ client, jobs, invoices, payments = [], retenciones = [], scheduleDays = [], calendarEvents = [], tasks = [], properties: initProps, contacts: initContacts, propertyContacts: initPropertyContacts = [], proposals, estimates = [], internalNotes: initInternalNotes, serviceTickets = [], currentRole, invoiceReconciliation, initialTab = 'info' }) {
   const canDeleteClient = currentRole === 'admin' || currentRole === 'secretaria';
   // Credenciales: oficina y técnicos (los permisos reales los aplica la base de datos).
   const canSeeCredentials = ['admin', 'secretaria', 'tecnico'].includes(currentRole);
@@ -225,7 +225,15 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
   const statusTicket = useMemo(() => Object.fromEntries(
     Object.entries(statusTicketDefs).map(([k, v]) => [k, { ...v, label: t(`ticketStatus.${v.key}`) }])
   ), [t]);
-  const [tab, setTab] = useState('info');
+  const [tab, setTabState] = useState(initialTab);
+  // La pestaña queda en la URL (?tab=) para que el botón de regresar de un
+  // documento, o el "atrás" del navegador, vuelva a la misma pestaña.
+  function setTab(key) {
+    setTabState(key);
+    const url = new URL(window.location.href);
+    if (key === 'info') url.searchParams.delete('tab'); else url.searchParams.set('tab', key);
+    window.history.replaceState(window.history.state, '', url);
+  }
   const [properties, setProperties] = useState(initProps);
   const [contacts, setContacts] = useState(initContacts);
   const tRole = useTranslations('shared.contactRoles');
@@ -1307,7 +1315,7 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
                     return (
                       <tr key={j.id}>
                         <td style={{ fontWeight: 600 }}>
-                          <Link href={`/trabajos/${j.id}`} style={{ color: 'inherit' }}>
+                          <Link href={`/trabajos/${j.id}?from=cliente&tab=jobs`} style={{ color: 'inherit' }}>
                             {j.job_number && <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--amber)', fontFamily: 'monospace', background: 'var(--amber-tint)', padding: '2px 6px', borderRadius: 6, marginRight: 8 }}>{j.job_number}</span>}
                             {j.title}
                           </Link>
@@ -1435,10 +1443,10 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
                       const loc = job ? jobLocation(job) : (prop?.name ?? '');
                       return (
                         <tr key={inv.id}>
-                          <td style={{ fontWeight: 600 }}><Link href={`/facturas/${inv.id}`} style={{ color: 'inherit' }}>{inv.invoice_number ?? '—'}</Link></td>
+                          <td style={{ fontWeight: 600 }}><Link href={`/facturas/${inv.id}?from=cliente&tab=invoices`} style={{ color: 'inherit' }}>{inv.invoice_number ?? '—'}</Link></td>
                           <td style={{ fontSize: 13 }}>
                             {job ? (
-                              <Link href={`/trabajos/${job.id}`} style={{ color: 'var(--amber)', fontWeight: 600 }}>{job.title}</Link>
+                              <Link href={`/trabajos/${job.id}?from=cliente&tab=invoices`} style={{ color: 'var(--amber)', fontWeight: 600 }}>{job.title}</Link>
                             ) : <span style={{ color: 'var(--muted)' }}>—</span>}
                           </td>
                           <td style={{ fontSize: 13 }}>
@@ -1615,7 +1623,7 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
                       const total = sumBillableLineItems(opt?.proposal_line_items);
                       return (
                         <tr key={p.id}>
-                          <td style={{ fontWeight: 600, fontFamily: 'monospace' }}><Link href={`/propuestas/${p.id}`} style={{ color: 'inherit' }}>{p.proposal_number}</Link></td>
+                          <td style={{ fontWeight: 600, fontFamily: 'monospace' }}><Link href={`/propuestas/${p.id}?from=cliente&tab=proposals`} style={{ color: 'inherit' }}>{p.proposal_number}</Link></td>
                           <td style={{ fontWeight: 600 }}>{p.title}</td>
                           <td><span className={`badge ${b.cls}`}>{b.label}</span></td>
                           <td style={{ fontWeight: 700 }}>{fmt(total)}</td>
@@ -1668,7 +1676,7 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
                       const b = statusEst[e.status] ?? statusEst.draft;
                       return (
                         <tr key={e.id} style={e.archived_at ? { opacity: 0.6 } : undefined}>
-                          <td style={{ fontWeight: 600, fontFamily: 'monospace' }}><Link href={`/estimados/${e.id}`} style={{ color: 'inherit' }}>{e.estimate_number}</Link></td>
+                          <td style={{ fontWeight: 600, fontFamily: 'monospace' }}><Link href={`/estimados/${e.id}?from=cliente&tab=estimates`} style={{ color: 'inherit' }}>{e.estimate_number}</Link></td>
                           <td style={{ fontWeight: 600 }}>{e.title}</td>
                           <td>
                             <span className={`badge ${b.cls}`}>{b.label}</span>

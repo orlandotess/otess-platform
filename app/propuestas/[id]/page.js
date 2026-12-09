@@ -4,12 +4,15 @@ export const revalidate = 0;
 import Link from 'next/link';
 import { supabaseServer as supabase } from '../../../lib/supabase';
 import Sidebar from '../../Sidebar';
+import BackLink from '../../components/BackLink';
 import PropuestaDetailClient from './detail-client';
 import { getTranslations } from 'next-intl/server';
 
 export default async function PropuestaDetailPage(props) {
   const params = await props.params;
+  const searchParams = await props.searchParams;
   const t = await getTranslations('propuestas.detailPage');
+  const tBack = await getTranslations('shared.backLink');
   const { data: proposal } = await supabase
     .from('proposals')
     .select('*, clients(id, name, phone, email, company, client_type, report_name_source, client_addresses(*), client_properties(*)), proposal_options(*, proposal_line_items(*))')
@@ -60,6 +63,7 @@ export default async function PropuestaDetailPage(props) {
     <div className="admin-shell ds-propuestas">
       <Sidebar />
       <main className="main-content">
+        <BackLink searchParams={searchParams} clientId={proposal.client_id} clientName={proposal.clients?.name} clientTab="proposals" listHref="/propuestas" listLabel={tBack('proposals')} />
         <PropuestaDetailClient proposal={proposal} options={options} taxRules={taxRules ?? []} payments={payments ?? []} paymentRequests={paymentRequests ?? []} companyInfo={companyInfo ?? null} primaryAddress={primaryAddress} property={property} />
       </main>
     </div>

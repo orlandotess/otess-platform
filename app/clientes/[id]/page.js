@@ -8,8 +8,12 @@ import Link from 'next/link';
 import ClientesDetail from './ClientesDetail';
 import { getTranslations } from 'next-intl/server';
 
+// Pestañas que se pueden abrir desde la URL (?tab=).
+const TAB_KEYS = ['info', 'properties', 'contacts', 'schedule', 'jobs', 'invoices', 'billing', 'proposals', 'estimates', 'tickets', 'internalNotes', 'credentials'];
+
 export default async function ClienteDetailPage(props) {
   const params = await props.params;
+  const searchParams = await props.searchParams;
   const { id } = params;
   const t = await getTranslations('clientes.detailPage');
 
@@ -143,6 +147,7 @@ export default async function ClienteDetailPage(props) {
           internalNotes={internalNotesWithSignedUrls}
           serviceTickets={serviceTickets ?? []}
           currentRole={currentRole}
+          initialTab={TAB_KEYS.includes(searchParams?.tab) ? searchParams.tab : 'info'}
           invoiceReconciliation={{ cobrado, netoEsperado, varianza, hasVarianza, totalRetenido, balanceDeCuenta }}
         />
       </main>

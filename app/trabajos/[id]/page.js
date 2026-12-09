@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 import { supabaseServer as supabase } from '../../../lib/supabase';
 import Sidebar from '../../Sidebar';
+import BackLink from '../../components/BackLink';
 import Link from 'next/link';
 import JobTabs from './JobTabs';
 import JobTitleEditor from './JobTitleEditor';
@@ -27,8 +28,10 @@ const statusBadgeDefs = {
 
 export default async function TrabajoDetail(props) {
   const params = await props.params;
+  const searchParams = await props.searchParams;
   const { id } = params;
   const t = await getTranslations('trabajos.detail');
+  const tBack = await getTranslations('shared.backLink');
   const statusBadge = Object.fromEntries(
     Object.entries(statusBadgeDefs).map(([k, v]) => [k, { cls: v.cls, label: t(`status.${v.key}`) }])
   );
@@ -218,6 +221,7 @@ export default async function TrabajoDetail(props) {
     <div className="admin-shell ds-trabajos">
       <Sidebar />
       <main className="main-content">
+        <BackLink searchParams={searchParams} clientId={job.client_id} clientName={job.clients?.name} clientTab="jobs" listHref="/trabajos" listLabel={tBack('jobs')} />
         <div className="page-header">
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

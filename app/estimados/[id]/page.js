@@ -5,6 +5,7 @@ import { Fragment } from 'react';
 import { descuentoGuardado } from '../../../lib/tax';
 import { supabaseServer as supabase } from '../../../lib/supabase';
 import Sidebar from '../../Sidebar';
+import BackLink from '../../components/BackLink';
 import Link from 'next/link';
 import EstimateActions from './EstimateActions';
 import MaterialSummary from '../../MaterialSummary';
@@ -94,8 +95,10 @@ function bundleSupplierTotal(item) {
 
 export default async function EstimaDetail(props) {
   const params = await props.params;
+  const searchParams = await props.searchParams;
   const { id } = params;
   const t = await getTranslations('estimados.detail');
+  const tBack = await getTranslations('shared.backLink');
 
   const { data: est } = await supabase
     .from('estimates')
@@ -156,6 +159,7 @@ export default async function EstimaDetail(props) {
     <div className="admin-shell ds-estimados">
       <Sidebar />
       <main className="main-content">
+        <BackLink searchParams={searchParams} clientId={est.client_id} clientName={est.clients?.name} clientTab="estimates" listHref="/estimados" listLabel={tBack('estimates')} />
         <div className="page-header">
           <div>
             <div className="page-title">{est.estimate_number}</div>
