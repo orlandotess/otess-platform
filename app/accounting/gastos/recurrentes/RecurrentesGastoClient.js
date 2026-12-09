@@ -1,5 +1,5 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, Fragment } from 'react';
 import { supabase } from '../../../../lib/supabase';
 import NuevoGastoRecurrenteForm from './NuevoGastoRecurrenteForm';
 import RecurringExpenseActions from './RecurringExpenseActions';
@@ -43,6 +43,7 @@ export default function RecurrentesGastoClient({ recurring: initial, categoryLab
   const [editData, setEditData] = useState(null);
   const [saving, setSaving] = useState(false);
 
+  const activeTotal = rows.filter(r => r.active).reduce((sum, r) => sum + Number(r.amount ?? 0), 0);
   const fmt = n => `$${Number(n ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const fmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString(dateLocale, { month: 'short', day: 'numeric', year: 'numeric' });
 
@@ -91,10 +92,28 @@ export default function RecurrentesGastoClient({ recurring: initial, categoryLab
     setEditData(null);
   }
 
+  // Filas agrupadas por categoría, la de mayor monto primero; dentro de cada
+  // grupo se mantiene el orden original.
+  const groups = (() => {
+    const map = new Map();
+    rows.forEach(r => {
+      const key = r.category ?? 'otro';
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(r);
+    });
+    return [...map.entries()]
+      .map(([cat, items]) => ({ cat, items, subtotal: items.reduce((sum, r) => sum + Number(r.amount ?? 0), 0) }))
+      .sort((a, b) => b.subtotal - a.subtotal);
+  })();
+
   return (
     <div>
-      <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'flex-end' }}>
+      <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end', gap: 12 }}>
         <button className="btn btn-primary" onClick={() => setShowForm(!showForm)}>{showForm ? t('cancelButton') : t('addButton')}</button>
+        <div className="stat-card" style={{ minWidth: 200, textAlign: 'right' }}>
+          <div className="stat-label">{t('totalActive')}</div>
+          <div className="stat-value">{fmt(activeTotal)}</div>
+        </div>
       </div>
 
       {showForm && (
@@ -120,7 +139,16 @@ export default function RecurrentesGastoClient({ recurring: initial, categoryLab
                 </tr>
               </thead>
               <tbody>
-                {rows.map(r => {
+                {groups.map(g => (
+                  <Fragment key={g.cat}>
+                  <tr>
+                    <td colSpan={5} style={{ background: 'var(--bg)', fontWeight: 700, fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--navy)' }}>
+                      {categoryLabels?.[g.cat] ?? g.cat} <span style={{ color: 'var(--muted)', fontWeight: 500 }}>· {g.items.length}</span>
+                    </td>
+                    <td style={{ background: 'var(--bg)', textAlign: 'right', fontWeight: 700, color: 'var(--navy)' }}>{fmt(g.subtotal)}</td>
+                    <td colSpan={2} style={{ background: 'var(--bg)' }}></td>
+                  </tr>
+                  {g.items.map(r => {
                   if (editingId === r.id) {
                     return (
                       <tr key={r.id}>
@@ -164,7 +192,9 @@ export default function RecurrentesGastoClient({ recurring: initial, categoryLab
                       </td>
                     </tr>
                   );
-                })}
+                  })}
+                  </Fragment>
+                ))}
               </tbody>
             </table>
           </div>

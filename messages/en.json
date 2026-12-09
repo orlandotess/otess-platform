@@ -3245,6 +3245,7 @@
       "receiptAlt": "Expense receipt"
     },
     "recurringExpensesClient": {
+      "totalActive": "Active total",
       "addButton": "+ New recurring expense",
       "cancelButton": "Cancel",
       "empty": "No recurring expenses yet.",

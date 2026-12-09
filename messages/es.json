@@ -3245,6 +3245,7 @@
       "receiptAlt": "Recibo del gasto"
     },
     "recurringExpensesClient": {
+      "totalActive": "Total activos",
       "addButton": "+ Nuevo gasto recurrente",
       "cancelButton": "Cancelar",
       "empty": "No hay gastos recurrentes todavía.",

@@ -1,5 +1,5 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, Fragment } from 'react';
 import { supabase } from '../../../lib/supabase';
 import Link from 'next/link';
 import SearchBox from '../../SearchBox';
@@ -101,6 +101,20 @@ export default function GastosClient({ expenses: initial, jobs, periodLabel, cat
     : rows;
   const visibleTotal = visibleRows.reduce((sum, r) => sum + Number(r.amount ?? 0), 0);
 
+  // Filas agrupadas por categoría, la de mayor monto primero; dentro de cada
+  // grupo se mantiene el orden original.
+  const groups = (() => {
+    const map = new Map();
+    visibleRows.forEach(r => {
+      const key = r.category ?? 'otro';
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(r);
+    });
+    return [...map.entries()]
+      .map(([cat, items]) => ({ cat, items, subtotal: items.reduce((sum, r) => sum + Number(r.amount ?? 0), 0) }))
+      .sort((a, b) => b.subtotal - a.subtotal);
+  })();
+
   return (
     <div>
       <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -136,7 +150,16 @@ export default function GastosClient({ expenses: initial, jobs, periodLabel, cat
                 </tr>
               </thead>
               <tbody>
-                {visibleRows.map(r => {
+                {groups.map(g => (
+                  <Fragment key={g.cat}>
+                  <tr>
+                    <td colSpan={6} style={{ background: 'var(--bg)', fontWeight: 700, fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--navy)' }}>
+                      {categoryLabels?.[g.cat] ?? g.cat} <span style={{ color: 'var(--muted)', fontWeight: 500 }}>· {g.items.length}</span>
+                    </td>
+                    <td style={{ background: 'var(--bg)', textAlign: 'right', fontWeight: 700, color: 'var(--navy)' }}>{fmt(g.subtotal)}</td>
+                    <td style={{ background: 'var(--bg)' }}></td>
+                  </tr>
+                  {g.items.map(r => {
                   if (editingId === r.id) {
                     return (
                       <tr key={r.id}>
@@ -177,7 +200,9 @@ export default function GastosClient({ expenses: initial, jobs, periodLabel, cat
                       </td>
                     </tr>
                   );
-                })}
+                  })}
+                  </Fragment>
+                ))}
               </tbody>
               <tfoot>
                 <tr>
