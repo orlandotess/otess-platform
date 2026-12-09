@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../../../lib/supabase';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { withBackContext } from '../../../lib/backContext';
 import { exportPurchaseListCSV } from '../../purchaseListCsv';
 import { generatePurchaseOrders } from '../../../lib/generatePurchaseOrders';
 import { buildChecklistItemsFromLineItems } from '../../../lib/generateChecklistFromLineItems';
@@ -19,6 +20,7 @@ const PDF_PATH = /\.pdf$/i;
 
 export default function EstimateActions({ estimateId, status, clientId, clientEmail, estimateNumber, title: initialTitle = '', clientName, clientCompany, billTo: initialBillTo = 'person', clientProperties = [], propertyId: initialPropertyId = null, initialProperty = null, terms: initialTerms = '', notes = '', items = [], clientContacts = [], convertedToJobId = null, solicitudId = null, jobId = null, photoUrls: initialPhotoUrls = [], archivedAt: initialArchivedAt = null, scheduledEmails = [] }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const t = useTranslations('estimados.actions');
   const dateLocale = useLocale() === 'en' ? 'en-US' : 'es-PR';
 
@@ -351,7 +353,7 @@ export default function EstimateActions({ estimateId, status, clientId, clientEm
 
   const moreItems = [
     { key: 'purchase', label: `📦 ${t('menu.purchaseList')}`, onClick: () => exportPurchaseListCSV(items, estimateNumber, tPurchaseListCsv) },
-    ['draft', 'sent'].includes(status) && { key: 'items', label: `🧾 ${t('menu.editLines')}`, onClick: () => router.push(`/estimados/${estimateId}/editar`) },
+    ['draft', 'sent'].includes(status) && { key: 'items', label: `🧾 ${t('menu.editLines')}`, onClick: () => router.push(withBackContext(`/estimados/${estimateId}/editar`, searchParams)) },
     { key: 'number', label: `✏️ ${t('menu.editNumber')}`, onClick: () => { setNewNumber(estimateNumber); setShowEditNumber(true); } },
     { key: 'title', label: `✏️ ${t('menu.editTitle')}`, onClick: () => { setTitle(initialTitle); setShowEditTitle(true); } },
     clientCompany && { key: 'billto', label: `👤 ${t('menu.billTo')}`, onClick: () => setShowEditBillTo(true) },

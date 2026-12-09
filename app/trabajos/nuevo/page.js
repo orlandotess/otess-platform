@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { withBackContext } from '../../../lib/backContext';
 import Sidebar from '../../Sidebar';
 import LineItemRow from '../../LineItemRow';
 import LineItemPicker from '../../LineItemPicker';
@@ -413,7 +414,7 @@ function NuevoTrabajoForm() {
         setTimeout(() => setQuickSuccess(false), 3000);
         return;
       }
-      router.push(`/trabajos/${job.id}`);
+      router.push(withBackContext(`/trabajos/${job.id}`, searchParams));
     } catch (e) {
       setError(e.message || t('errorGeneric'));
     } finally {

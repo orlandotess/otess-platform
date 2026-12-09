@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { withBackContext } from '../../lib/backContext';
 import Sidebar from '../Sidebar';
 import LineItemRow from '../LineItemRow';
 import CableCalculator from '../CableCalculator';
@@ -718,7 +719,7 @@ export default function PropuestaForm({ initialData = null }) {
     if (paymentsToInsert.length) await supabase.from('proposal_payments').insert(paymentsToInsert);
 
     setSaving(false);
-    router.push(`/propuestas/${proposal.id}`);
+    router.push(withBackContext(`/propuestas/${proposal.id}`, searchParams));
   }
 
   return (

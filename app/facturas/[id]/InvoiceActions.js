@@ -1,7 +1,8 @@
 'use client';
 import { useState, useMemo } from 'react';
 import { supabase } from '../../../lib/supabase';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { withBackContext } from '../../../lib/backContext';
 import NuevaRetencionForm from '../../accounting/retenciones/NuevaRetencionForm';
 import RetencionesDeFactura from './RetencionesDeFactura';
 import { openPdfPreview } from '../../../lib/openPdfPreview';
@@ -20,6 +21,7 @@ const fmtMoney = n => `$${Number(n ?? 0).toLocaleString('en-US', { minimumFracti
 
 export default function InvoiceActions({ invoiceId, status, isOverdue = false, remindersPausedAt: initialRemindersPausedAt = null, clientEmail, invoiceNumber, showPaymentOnly = false, balance = 0, clientName, clientCompany, billTo: initialBillTo = 'person', clientProperties = [], propertyId: initialPropertyId = null, terms: initialTerms = '', jobId = null, attachedNoteIds: initialAttached = [], internalNotes: initialInternalNotes = '', internalAttachments: initialInternalAttachments = [], clientId = null, subtotalLabor = 0, existingRetenciones = [], issuedAt = null, clientContacts = [], scheduledEmails = [] }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const t = useTranslations('facturas.actions');
   const locale = useLocale();
   const dateLocale = locale === 'en' ? 'en-US' : 'es-PR';
@@ -355,7 +357,7 @@ export default function InvoiceActions({ invoiceId, status, isOverdue = false, r
   }
 
   const moreItems = [
-    ['draft', 'sent'].includes(status) && { key: 'items', label: `🧾 ${t('menu.editLines')}`, onClick: () => router.push(`/facturas/${invoiceId}/editar`) },
+    ['draft', 'sent'].includes(status) && { key: 'items', label: `🧾 ${t('menu.editLines')}`, onClick: () => router.push(withBackContext(`/facturas/${invoiceId}/editar`, searchParams)) },
     { key: 'number', label: `✏️ ${t('menu.editNumber')}`, onClick: () => { setNewNumber(invoiceNumber); setNumberError(''); setShowEditNumber(true); } },
     clientCompany && { key: 'billto', label: `👤 ${t('menu.billTo')}`, onClick: () => setShowEditBillTo(true) },
     clientProperties.length > 0 && { key: 'property', label: `🏠 ${t('menu.property')}`, onClick: () => { setPropertySearch(''); setShowEditProperty(true); } },

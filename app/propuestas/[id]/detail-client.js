@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { withBackContext } from '../../../lib/backContext';
 import Link from 'next/link';
 import { supabase } from '../../../lib/supabase';
 import { formatDateTimePR, formatDatePR } from '../../../lib/datetimeLocal';
@@ -19,6 +20,7 @@ const EXPIRABLE_STATUSES = ['enviada', 'vista', 'cambios_requeridos'];
 
 export default function PropuestaDetailClient({ proposal, options, taxRules, payments, paymentRequests, companyInfo, primaryAddress, property }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const t = useTranslations('propuestas.detailClient');
   const tProposalDataCsv = useTranslations('shared.propuestaDataCsv');
   const locale = useLocale();
@@ -363,7 +365,7 @@ export default function PropuestaDetailClient({ proposal, options, taxRules, pay
           </span>
           {archivedAt && <span className="badge badge-gray">📦 {t('archivedBadge')}</span>}
           {['borrador', 'enviada', 'vista', 'cambios_requeridos'].includes(status) && (
-            <Link href={`/propuestas/${proposal.id}/editar`} className="btn btn-ghost">✏️ {t('editLink')}</Link>
+            <Link href={withBackContext(`/propuestas/${proposal.id}/editar`, searchParams)} className="btn btn-ghost">✏️ {t('editLink')}</Link>
           )}
           {status === 'borrador' && (
             <button className="btn btn-primary" disabled={sending} onClick={handleSend}>

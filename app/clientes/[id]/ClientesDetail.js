@@ -1295,7 +1295,7 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
               {jobs.length > 0 && (
                 <SearchBox value={jobSearch} onChange={setJobSearch} placeholder={t('jobs.searchPlaceholder')} />
               )}
-              <Link href={`/trabajos/nuevo?client=${client.id}`} className="btn btn-primary">{t('jobs.newJob')}</Link>
+              <Link href={`/trabajos/nuevo?client=${client.id}&from=cliente&tab=jobs`} className="btn btn-primary">{t('jobs.newJob')}</Link>
             </div>
           </div>
           {jobs.length === 0 ? (
@@ -1375,7 +1375,7 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
                 <SearchBox value={invoiceSearch} onChange={setInvoiceSearch} placeholder={t('invoices.searchPlaceholder')} />
               </div>
             )}
-            <Link href={`/facturas/nueva?client=${client.id}`} className="btn btn-primary" style={{ marginLeft: invoices.length > 0 ? 0 : 'auto' }}>{t('invoices.newInvoice')}</Link>
+            <Link href={`/facturas/nueva?client=${client.id}&from=cliente&tab=invoices`} className="btn btn-primary" style={{ marginLeft: invoices.length > 0 ? 0 : 'auto' }}>{t('invoices.newInvoice')}</Link>
           </div>
           {invoiceReconciliation?.hasVarianza && (
             <div style={{ borderLeft: '4px solid var(--warn)', background: 'var(--danger-tint)', borderRadius: 8, padding: '12px 16px', marginBottom: 16 }}>
@@ -1603,7 +1603,7 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
                 {proposals.length > 0 && (
                   <SearchBox value={proposalSearch} onChange={setProposalSearch} placeholder={t('proposals.searchPlaceholder')} />
                 )}
-                <Link href={`/propuestas/nuevo?client=${client.id}`} className="btn btn-primary">{t('proposals.newProposal')}</Link>
+                <Link href={`/propuestas/nuevo?client=${client.id}&from=cliente&tab=proposals`} className="btn btn-primary">{t('proposals.newProposal')}</Link>
               </div>
             </div>
             {proposals.length === 0 ? (
@@ -1658,7 +1658,7 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
                 {estimates.length > 0 && (
                   <SearchBox value={estimateSearch} onChange={setEstimateSearch} placeholder={t('estimates.searchPlaceholder')} />
                 )}
-                <Link href={`/estimados/nueva?client=${client.id}`} className="btn btn-primary">{t('estimates.newEstimate')}</Link>
+                <Link href={`/estimados/nueva?client=${client.id}&from=cliente&tab=estimates`} className="btn btn-primary">{t('estimates.newEstimate')}</Link>
               </div>
             </div>
             {estimates.length === 0 ? (

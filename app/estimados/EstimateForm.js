@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, useMemo, Fragment } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { withBackContext } from '../../lib/backContext';
 import Sidebar from '../Sidebar';
 import ClientCombobox from '../facturas/nueva/ClientCombobox';
 import LineItemRow from '../LineItemRow';
@@ -604,7 +605,7 @@ export default function EstimateForm({ initialData = null }) {
       return;
     }
 
-    router.push(`/estimados/${estimate.id}`);
+    router.push(withBackContext(`/estimados/${estimate.id}`, searchParams));
   }
 
   return (

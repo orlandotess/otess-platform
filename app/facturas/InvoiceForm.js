@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { withBackContext } from '../../lib/backContext';
 import Sidebar from '../Sidebar';
 import ClientCombobox from './nueva/ClientCombobox';
 import PropertyCombobox from './nueva/PropertyCombobox';
@@ -598,7 +599,7 @@ export default function InvoiceForm({ initialData = null }) {
       });
     }
 
-    router.push(`/facturas/${invoice.id}`);
+    router.push(withBackContext(`/facturas/${invoice.id}`, searchParams));
   }
 
   return (
