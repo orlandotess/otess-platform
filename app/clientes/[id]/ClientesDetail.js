@@ -566,7 +566,7 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
     await supabase.from('client_notes').update({ is_pinned: !pinned }).eq('id', noteId);
   }
 
-  // Pestañas en orden alfabético según el idioma activo. Las etiquetas empiezan
+  // Pestañas: Info primero y el resto en orden alfabético según el idioma activo. Las etiquetas empiezan
   // con un emoji, así que se ordena por el texto sin él.
   const tabDefs = [
     { key: 'info' },
@@ -583,7 +583,8 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
     ...(canSeeCredentials ? [{ key: 'credentials' }] : []),
   ]
     .map(d => ({ ...d, sortLabel: t(`tabs.${d.key}`).replace(/^[^\p{L}]+/u, '') }))
-    .sort((a, b) => a.sortLabel.localeCompare(b.sortLabel, locale, { sensitivity: 'base' }));
+    // Info siempre va primero; el resto, alfabético.
+    .sort((a, b) => (b.key === 'info') - (a.key === 'info') || a.sortLabel.localeCompare(b.sortLabel, locale, { sensitivity: 'base' }));
 
   const tabStyle = t => ({
     padding: '10px 20px',
