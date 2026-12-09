@@ -2455,6 +2455,14 @@ export default function FieldApp() {
                     hideWhenNoAccess
                   />
                 )}
+                {/* Título completo: en el encabezado se corta con "…" por el botón de ponchar. */}
+                {detailJob.title && (
+                  <div style={{ background: '#fff', borderRadius: 14, padding: '16px 18px', marginBottom: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: '#888', textTransform: 'uppercase', marginBottom: 8 }}>{t('jobDetail.jobTitle')}</div>
+                    <div style={{ fontSize: 16, fontWeight: 700, color: '#16223d', overflowWrap: 'anywhere' }}>{detailJob.title}</div>
+                  </div>
+                )}
+
                 {/* Status */}
                 <div style={{ background: '#fff', borderRadius: 14, padding: '16px 18px', marginBottom: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
                   <div style={{ fontSize: 12, fontWeight: 700, color: '#888', textTransform: 'uppercase', marginBottom: 8 }}>{t('jobDetail.status')}</div>

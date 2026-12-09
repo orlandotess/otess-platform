@@ -3755,6 +3755,7 @@
         "tabs": {
           "info": "Info"
         },
+        "jobTitle": "Trabajo",
         "status": "Estado",
         "scheduledDate": "Fecha programada",
         "client": "Cliente",
