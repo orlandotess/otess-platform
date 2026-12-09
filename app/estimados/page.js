@@ -34,12 +34,20 @@ export default async function EstimadosPage(props) {
   const [{ data: allEstimates }, { data: views }] = await Promise.all([
     supabase
       .from('estimates')
-      .select('id, estimate_number, title, status, total, issued_at, valid_until, archived_at, clients(name)')
+      .select('id, estimate_number, title, status, total, issued_at, valid_until, archived_at, property_id, clients(name)')
       .order('created_at', { ascending: false }),
     supabase
       .from('estimate_views')
       .select('estimate_id, viewed_at'),
   ]);
+
+  // Propiedades de los estimados, para que el buscador encuentre por nombre,
+  // calle o ciudad de la propiedad.
+  const propertyIds = [...new Set((allEstimates ?? []).map(e => e.property_id).filter(Boolean))];
+  const { data: estProperties } = propertyIds.length
+    ? await supabase.from('client_properties').select('id, name, street, city').in('id', propertyIds)
+    : { data: [] };
+  const propertyById = Object.fromEntries((estProperties ?? []).map(p => [p.id, p]));
 
   const archivedCount = (allEstimates ?? []).filter(e => e.archived_at).length;
   const estimates = (allEstimates ?? []).filter(e => showArchived ? !!e.archived_at : !e.archived_at);
@@ -65,6 +73,7 @@ export default async function EstimadosPage(props) {
       estimate_number: est.estimate_number,
       title: est.title,
       clientName: est.clients?.name ?? null,
+      propertySearch: [propertyById[est.property_id]?.name, propertyById[est.property_id]?.street, propertyById[est.property_id]?.city].filter(Boolean).join(' '),
       statusCls: b.cls,
       statusLabel: t(`status.${b.key}`),
       issued_at: est.issued_at,

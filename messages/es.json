@@ -2031,7 +2031,7 @@
       },
       "estimates": {
         "title": "Estimados",
-        "searchPlaceholder": "Buscar # estimado, título o estado...",
+        "searchPlaceholder": "Buscar # estimado, título, propiedad o estado...",
         "newEstimate": "+ Nuevo estimado",
         "empty": "No hay estimados para este cliente.",
         "noResults": "Sin resultados para \"{search}\".",
@@ -2051,7 +2051,7 @@
       "viewArchived": "📦 Ver archivados",
       "viewArchivedCount": "📦 Ver archivados ({count})",
       "newEstimate": "+ Nuevo estimado",
-      "searchPlaceholder": "Buscar # estimado, título, cliente o estado...",
+      "searchPlaceholder": "Buscar # estimado, título, cliente, propiedad o estado...",
       "noResults": "Sin resultados para \"{search}\".",
       "stats": {
         "total": "Total estimados",

@@ -16,6 +16,7 @@ export default function EstimadosTableClient({ estimates }) {
         (e.estimate_number ?? '').toLowerCase().includes(query) ||
         (e.title ?? '').toLowerCase().includes(query) ||
         (e.clientName ?? '').toLowerCase().includes(query) ||
+        (e.propertySearch ?? '').toLowerCase().includes(query) ||
         (e.statusLabel ?? '').toLowerCase().includes(query))
     : estimates;
 

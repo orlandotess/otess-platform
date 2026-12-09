@@ -1634,6 +1634,10 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
           ? estimates.filter(e =>
               e.estimate_number?.toLowerCase().includes(estimateQuery) ||
               e.title?.toLowerCase().includes(estimateQuery) ||
+              (() => {
+                const p = properties.find(pr => pr.id === e.property_id);
+                return [p?.name, p?.street, p?.city].filter(Boolean).join(' ').toLowerCase().includes(estimateQuery);
+              })() ||
               (statusEst[e.status]?.label ?? '').toLowerCase().includes(estimateQuery)
             )
           : estimates;

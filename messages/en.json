@@ -2031,7 +2031,7 @@
       },
       "estimates": {
         "title": "Estimates",
-        "searchPlaceholder": "Search estimate #, title, or status...",
+        "searchPlaceholder": "Search estimate #, title, property, or status...",
         "newEstimate": "+ New estimate",
         "empty": "No estimates for this client.",
         "noResults": "No results for \"{search}\".",
@@ -2051,7 +2051,7 @@
       "viewArchived": "📦 View archived",
       "viewArchivedCount": "📦 View archived ({count})",
       "newEstimate": "+ New estimate",
-      "searchPlaceholder": "Search estimate #, title, client, or status...",
+      "searchPlaceholder": "Search estimate #, title, client, property, or status...",
       "noResults": "No results for \"{search}\".",
       "stats": {
         "total": "Total estimates",
