@@ -32,6 +32,13 @@ const statusPropDefs = {
   aprobada: { cls: 'badge-green', key: 'aprobada' },
   rechazada: { cls: 'badge-red', key: 'rechazada' }
 };
+const statusEstDefs = {
+  draft:     { cls: 'badge-gray',  key: 'draft' },
+  sent:      { cls: 'badge-blue',  key: 'sent' },
+  accepted:  { cls: 'badge-green', key: 'accepted' },
+  cancelled: { cls: 'badge-red',   key: 'cancelled' },
+  converted: { cls: 'badge-amber', key: 'converted' },
+};
 const statusTicketDefs = {
   abierto: { cls: 'badge-red', key: 'abierto' },
   en_progreso: { cls: 'badge-blue', key: 'en_progreso' },
@@ -191,7 +198,7 @@ async function resolveShortLink(url) {
   }
 }
 
-export default function ClientesDetail({ client, jobs, invoices, payments = [], retenciones = [], scheduleDays = [], calendarEvents = [], tasks = [], properties: initProps, contacts: initContacts, propertyContacts: initPropertyContacts = [], proposals, internalNotes: initInternalNotes, serviceTickets = [], currentRole, invoiceReconciliation }) {
+export default function ClientesDetail({ client, jobs, invoices, payments = [], retenciones = [], scheduleDays = [], calendarEvents = [], tasks = [], properties: initProps, contacts: initContacts, propertyContacts: initPropertyContacts = [], proposals, estimates = [], internalNotes: initInternalNotes, serviceTickets = [], currentRole, invoiceReconciliation }) {
   const canDeleteClient = currentRole === 'admin' || currentRole === 'secretaria';
   // Credenciales: oficina y técnicos (los permisos reales los aplica la base de datos).
   const canSeeCredentials = ['admin', 'secretaria', 'tecnico'].includes(currentRole);
@@ -209,6 +216,11 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
   const statusProp = useMemo(() => Object.fromEntries(
     Object.entries(statusPropDefs).map(([k, v]) => [k, { ...v, label: t(`proposalStatus.${v.key}`) }])
   ), [t]);
+  // Los estados de estimado ya están traducidos en estimados.list.status.
+  const tEstStatus = useTranslations('estimados.list.status');
+  const statusEst = useMemo(() => Object.fromEntries(
+    Object.entries(statusEstDefs).map(([k, v]) => [k, { ...v, label: tEstStatus(v.key) }])
+  ), [tEstStatus]);
   const statusTicket = useMemo(() => Object.fromEntries(
     Object.entries(statusTicketDefs).map(([k, v]) => [k, { ...v, label: t(`ticketStatus.${v.key}`) }])
   ), [t]);
@@ -250,6 +262,7 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
   const [jobSearch, setJobSearch] = useState('');
   const [billingSearch, setBillingSearch] = useState('');
   const [proposalSearch, setProposalSearch] = useState('');
+  const [estimateSearch, setEstimateSearch] = useState('');
   const visibleJobs = useMemo(() => {
     const query = jobSearch.trim().toLowerCase();
     return query
@@ -553,6 +566,25 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
     await supabase.from('client_notes').update({ is_pinned: !pinned }).eq('id', noteId);
   }
 
+  // Pestañas en orden alfabético según el idioma activo. Las etiquetas empiezan
+  // con un emoji, así que se ordena por el texto sin él.
+  const tabDefs = [
+    { key: 'info' },
+    { key: 'properties', count: properties.length },
+    { key: 'contacts', count: contacts.length },
+    { key: 'schedule' },
+    { key: 'jobs', count: jobs.length },
+    { key: 'invoices', count: invoices.length },
+    { key: 'billing' },
+    { key: 'proposals', count: proposals.length },
+    { key: 'estimates', count: estimates.length },
+    { key: 'tickets', count: serviceTickets.length },
+    { key: 'internalNotes', count: internalNotes.length },
+    ...(canSeeCredentials ? [{ key: 'credentials' }] : []),
+  ]
+    .map(d => ({ ...d, sortLabel: t(`tabs.${d.key}`).replace(/^[^\p{L}]+/u, '') }))
+    .sort((a, b) => a.sortLabel.localeCompare(b.sortLabel, locale, { sensitivity: 'base' }));
+
   const tabStyle = t => ({
     padding: '10px 20px',
     fontWeight: tab === t ? 700 : 500,
@@ -568,40 +600,12 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
     <div>
       {/* Tab bar */}
       <div style={{ display: 'flex', flexWrap: 'wrap', rowGap: 4, borderBottom: '1.5px solid var(--border)', marginBottom: 20, background: 'var(--surface)', borderRadius: 12, padding: '4px 8px' }}>
-        <button style={tabStyle('info')} onClick={() => setTab('info')}>{t('tabs.info')}</button>
-        <button style={tabStyle('properties')} onClick={() => setTab('properties')}>
-          {t('tabs.properties')}
-          {properties.length > 0 && <span style={{ background: 'var(--amber)', color: 'var(--navy)', borderRadius: 20, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{properties.length}</span>}
-        </button>
-        <button style={tabStyle('contacts')} onClick={() => setTab('contacts')}>
-          {t('tabs.contacts')}
-          {contacts.length > 0 && <span style={{ background: 'var(--amber)', color: 'var(--navy)', borderRadius: 20, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{contacts.length}</span>}
-        </button>
-        <button style={tabStyle('schedule')} onClick={() => setTab('schedule')}>{t('tabs.schedule')}</button>
-        <button style={tabStyle('jobs')} onClick={() => setTab('jobs')}>
-          {t('tabs.jobs')}
-          {jobs.length > 0 && <span style={{ background: 'var(--amber)', color: 'var(--navy)', borderRadius: 20, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{jobs.length}</span>}
-        </button>
-        <button style={tabStyle('invoices')} onClick={() => setTab('invoices')}>
-          {t('tabs.invoices')}
-          {invoices.length > 0 && <span style={{ background: 'var(--amber)', color: 'var(--navy)', borderRadius: 20, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{invoices.length}</span>}
-        </button>
-        <button style={tabStyle('billing')} onClick={() => setTab('billing')}>{t('tabs.billing')}</button>
-        <button style={tabStyle('proposals')} onClick={() => setTab('proposals')}>
-          {t('tabs.proposals')}
-          {proposals.length > 0 && <span style={{ background: 'var(--amber)', color: 'var(--navy)', borderRadius: 20, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{proposals.length}</span>}
-        </button>
-        <button style={tabStyle('tickets')} onClick={() => setTab('tickets')}>
-          {t('tabs.tickets')}
-          {serviceTickets.length > 0 && <span style={{ background: 'var(--amber)', color: 'var(--navy)', borderRadius: 20, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{serviceTickets.length}</span>}
-        </button>
-        <button style={tabStyle('internalNotes')} onClick={() => setTab('internalNotes')}>
-          {t('tabs.internalNotes')}
-          {internalNotes.length > 0 && <span style={{ background: 'var(--amber)', color: 'var(--navy)', borderRadius: 20, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{internalNotes.length}</span>}
-        </button>
-        {canSeeCredentials && (
-          <button style={tabStyle('credentials')} onClick={() => setTab('credentials')}>{t('tabs.credentials')}</button>
-        )}
+        {tabDefs.map(({ key, count }) => (
+          <button key={key} style={tabStyle(key)} onClick={() => setTab(key)}>
+            {t(`tabs.${key}`)}
+            {count > 0 && <span style={{ background: 'var(--amber)', color: 'var(--navy)', borderRadius: 20, padding: '1px 7px', fontSize: 11, marginLeft: 6 }}>{count}</span>}
+          </button>
+        ))}
       </div>
 
       {/* INFO TAB */}
@@ -1611,6 +1615,61 @@ export default function ClientesDetail({ client, jobs, invoices, payments = [], 
                           <td><span className={`badge ${b.cls}`}>{b.label}</span></td>
                           <td style={{ fontWeight: 700 }}>{fmt(total)}</td>
                           <td style={{ color: 'var(--muted)', fontSize: 13 }}>{formatDatePR(p.created_at, {}, dateLocale)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* ESTIMATES TAB */}
+      {tab === 'estimates' && (() => {
+        const estimateQuery = estimateSearch.trim().toLowerCase();
+        const visibleEstimates = estimateQuery
+          ? estimates.filter(e =>
+              e.estimate_number?.toLowerCase().includes(estimateQuery) ||
+              e.title?.toLowerCase().includes(estimateQuery) ||
+              (statusEst[e.status]?.label ?? '').toLowerCase().includes(estimateQuery)
+            )
+          : estimates;
+        return (
+          <div className="card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
+              <h2 style={{ fontSize: 15, fontWeight: 700, color: 'var(--navy)' }}>{t('estimates.title')}</h2>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                {estimates.length > 0 && (
+                  <SearchBox value={estimateSearch} onChange={setEstimateSearch} placeholder={t('estimates.searchPlaceholder')} />
+                )}
+                <Link href={`/estimados/nueva?client=${client.id}`} className="btn btn-primary">{t('estimates.newEstimate')}</Link>
+              </div>
+            </div>
+            {estimates.length === 0 ? (
+              <div className="empty"><p>{t('estimates.empty')}</p></div>
+            ) : visibleEstimates.length === 0 ? (
+              <div className="empty"><p>{t('estimates.noResults', { search: estimateSearch })}</p></div>
+            ) : (
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>{t('estimates.columnNumber')}</th><th>{t('estimates.columnTitle')}</th><th>{t('estimates.columnStatus')}</th><th>{t('estimates.columnTotal')}</th><th>{t('estimates.columnDate')}</th></tr>
+                  </thead>
+                  <tbody>
+                    {visibleEstimates.map(e => {
+                      const b = statusEst[e.status] ?? statusEst.draft;
+                      return (
+                        <tr key={e.id} style={e.archived_at ? { opacity: 0.6 } : undefined}>
+                          <td style={{ fontWeight: 600, fontFamily: 'monospace' }}><Link href={`/estimados/${e.id}`} style={{ color: 'inherit' }}>{e.estimate_number}</Link></td>
+                          <td style={{ fontWeight: 600 }}>{e.title}</td>
+                          <td>
+                            <span className={`badge ${b.cls}`}>{b.label}</span>
+                            {e.archived_at && <span className="badge badge-gray" style={{ marginLeft: 6 }}>{t('estimates.archived')}</span>}
+                          </td>
+                          <td style={{ fontWeight: 700 }}>{fmt(e.total)}</td>
+                          <td style={{ color: 'var(--muted)', fontSize: 13 }}>{formatDatePR(e.issued_at ?? e.created_at, {}, dateLocale)}</td>
                         </tr>
                       );
                     })}

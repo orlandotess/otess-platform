@@ -74,6 +74,7 @@ export default function EstimateForm({ initialData = null }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const jobIdParam = searchParams.get('job');
+  const clientIdParam = searchParams.get('client');
   const isEdit = !!initialData;
   const t = useTranslations('estimados.form');
   const termsTemplates = useMemo(() => TERMS_TEMPLATE_DEFS.map(d => ({
@@ -103,7 +104,7 @@ export default function EstimateForm({ initialData = null }) {
     // cálculo viejo (después del IVU) al reeditarlo — ver lib/tax.js:modoDescuento.
     discount_applies: modoDescuento(initialData.estimate),
   } : {
-    client_id: '', job_id: '', property_id: '', title: '', notes: '', bill_to: 'person', terms: '',
+    client_id: clientIdParam ?? '', job_id: '', property_id: '', title: '', notes: '', bill_to: 'person', terms: '',
     issued_at: new Date().toISOString().split('T')[0],
     valid_until: new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0],
     discount_type: 'amount', discount_value: '', discount_note: '', discount_applies: 'before_tax',

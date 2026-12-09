@@ -1791,7 +1791,8 @@
         "proposals": "📄 Proposals",
         "tickets": "🎫 Tickets",
         "internalNotes": "📝 Internal notes",
-        "credentials": "🔐 Credentials"
+        "credentials": "🔐 Credentials",
+        "estimates": "📋 Estimates"
       },
       "info": {
         "contactInfoTitle": "Contact information",
@@ -2027,6 +2028,19 @@
         "deleting": "Deleting...",
         "confirmDelete": "🗑 Yes, delete everything",
         "cancel": "Cancel"
+      },
+      "estimates": {
+        "title": "Estimates",
+        "searchPlaceholder": "Search estimate #, title, or status...",
+        "newEstimate": "+ New estimate",
+        "empty": "No estimates for this client.",
+        "noResults": "No results for \"{search}\".",
+        "columnNumber": "#",
+        "columnTitle": "Title",
+        "columnStatus": "Status",
+        "columnTotal": "Total",
+        "columnDate": "Date",
+        "archived": "Archived"
       }
     }
   },

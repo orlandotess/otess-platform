@@ -21,7 +21,7 @@ export default async function ClienteDetailPage(props) {
     currentRole = myProfile?.role ?? 'tecnico';
   }
 
-  const [{ data: client }, { data: jobs }, { data: invoices }, { data: properties }, { data: contacts }, { data: proposals }, { data: internalNotes }, { data: serviceTickets }] = await Promise.all([
+  const [{ data: client }, { data: jobs }, { data: invoices }, { data: properties }, { data: contacts }, { data: proposals }, { data: internalNotes }, { data: serviceTickets }, { data: estimates }] = await Promise.all([
     supabase.from('clients').select('*').eq('id', id).single(),
     supabase.from('jobs').select('id, job_number, title, status, scheduled_start, property_id, property_name, street, city, state, zip, contact_id, technician_id, technicians(id, name), job_technicians(technician_id, technicians(name))').eq('client_id', id).order('scheduled_start', { ascending: false }),
     supabase.from('invoices').select('id, invoice_number, total, status, issued_at, created_at, job_id, property_id').eq('client_id', id).order('created_at', { ascending: false }),
@@ -30,6 +30,7 @@ export default async function ClienteDetailPage(props) {
     supabase.from('proposals').select('id, proposal_number, title, status, created_at, valid_until, proposal_options(id, name, proposal_line_items(id, quantity, unit_price, parent_item_id, combine_price))').eq('client_id', id).order('created_at', { ascending: false }),
     supabase.from('client_notes').select('*').eq('client_id', id).order('created_at', { ascending: false }),
     supabase.from('service_tickets').select('id, subject, status, source, created_at').eq('client_id', id).order('created_at', { ascending: false }),
+    supabase.from('estimates').select('id, estimate_number, title, status, total, issued_at, created_at, archived_at').eq('client_id', id).order('created_at', { ascending: false }),
   ]);
 
   const invoiceIds = (invoices ?? []).map(i => i.id);
@@ -138,6 +139,7 @@ export default async function ClienteDetailPage(props) {
           contacts={contacts ?? []}
           propertyContacts={propertyContacts ?? []}
           proposals={proposals ?? []}
+          estimates={estimates ?? []}
           internalNotes={internalNotesWithSignedUrls}
           serviceTickets={serviceTickets ?? []}
           currentRole={currentRole}
