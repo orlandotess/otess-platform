@@ -2,7 +2,7 @@
 import { useState, useMemo } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { withBackContext } from '../../../lib/backContext';
+import { withBackContext, afterDeleteHref } from '../../../lib/backContext';
 import NuevaRetencionForm from '../../accounting/retenciones/NuevaRetencionForm';
 import RetencionesDeFactura from './RetencionesDeFactura';
 import { openPdfPreview } from '../../../lib/openPdfPreview';
@@ -296,7 +296,7 @@ export default function InvoiceActions({ invoiceId, status, isOverdue = false, r
     }
     // Full reload (not router.push) so the facturas list and client balance
     // don't serve a stale cached render of the just-deleted invoice.
-    window.location.href = '/facturas';
+    window.location.href = afterDeleteHref('/facturas', clientId, 'invoices', searchParams);
   }
 
   async function openAttachments() {

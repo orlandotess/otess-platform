@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../../../lib/supabase';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { withBackContext } from '../../../lib/backContext';
+import { withBackContext, afterDeleteHref } from '../../../lib/backContext';
 import { exportPurchaseListCSV } from '../../purchaseListCsv';
 import { generatePurchaseOrders } from '../../../lib/generatePurchaseOrders';
 import { buildChecklistItemsFromLineItems } from '../../../lib/generateChecklistFromLineItems';
@@ -348,7 +348,7 @@ export default function EstimateActions({ estimateId, status, clientId, clientEm
       alert(t('deleteError', { error: error.message }));
       return;
     }
-    window.location.href = '/estimados';
+    window.location.href = afterDeleteHref('/estimados', clientId, 'estimates', searchParams);
   }
 
   const moreItems = [

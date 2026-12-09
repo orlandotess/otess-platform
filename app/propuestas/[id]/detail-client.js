@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { withBackContext } from '../../../lib/backContext';
+import { withBackContext, afterDeleteHref } from '../../../lib/backContext';
 import Link from 'next/link';
 import { supabase } from '../../../lib/supabase';
 import { formatDateTimePR, formatDatePR } from '../../../lib/datetimeLocal';
@@ -347,7 +347,7 @@ export default function PropuestaDetailClient({ proposal, options, taxRules, pay
       alert(t('deleteError', { error: error.message }));
       return;
     }
-    window.location.href = '/propuestas';
+    window.location.href = afterDeleteHref('/propuestas', proposal.client_id, 'proposals', searchParams);
   }
 
   return (

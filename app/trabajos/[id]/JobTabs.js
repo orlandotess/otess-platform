@@ -2,7 +2,8 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { supabase } from '../../../lib/supabase';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { afterDeleteHref } from '../../../lib/backContext';
 import { useTranslations, useLocale } from 'next-intl';
 import PhotoAnnotator from '../../PhotoAnnotator';
 import LineItemRow from '../../LineItemRow';
@@ -81,6 +82,7 @@ const expenseCategories = [
 
 export default function JobTabs({ job, items, technicians, notes, checklist, checklistAreas = [], templates, clientType, taxRules = [], totals, jobTechnicians = [], jobContacts = [], clientProperties = [], clientContacts = [], scheduleDays: initialScheduleDays = [], expenses: initialExpenses = [], invoices = [], payments = [], timeEntries = [], reports: initialReports = [], planos = [], pinnedClientNotes = [], technicianRates = [], weekTimeEntries = [], weekDayOverrides = [] }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const t = useTranslations('trabajos.jobTabs');
   const tPurchaseListCsv = useTranslations('shared.purchaseListCsv');
   const locale = useLocale();
@@ -941,7 +943,7 @@ export default function JobTabs({ job, items, technicians, notes, checklist, che
     await supabase.from('job_checklist_items').delete().eq('job_id', job.id);
     await supabase.from('expenses').delete().eq('job_id', job.id);
     await supabase.from('jobs').delete().eq('id', job.id);
-    window.location.replace('/trabajos');
+    window.location.replace(afterDeleteHref('/trabajos', job.client_id, 'jobs', searchParams));
   }
 
   function handleFileSelect(e) {
