@@ -362,7 +362,7 @@ export default async function FacturaPublica(props) {
             {attachedNotes.map(n => (
               <div key={n.id} style={{ marginBottom: 20 }}>
                 {n.signedUrls.length > 0 && (
-                  <div style={{ display: 'grid', gridTemplateColumns: n.signedUrls.length === 1 ? '1fr' : n.signedUrls.length === 2 ? '1fr 1fr' : 'repeat(3, 1fr)', gap: 10, marginBottom: n.note ? 10 : 0 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: n.signedUrls.length === 1 ? '1fr' : n.signedUrls.length === 2 ? '1fr 1fr' : 'repeat(3, 1fr)', gap: 10, marginBottom: (n.title || n.note) ? 10 : 0 }}>
                     {n.signedUrls.map((url, idx) => {
                       const isVideo = /\.(mp4|mov|webm|avi)(\?|$)/i.test(url);
                       const isPdf = /\.pdf(\?|$)/i.test(url);
@@ -383,6 +383,7 @@ export default async function FacturaPublica(props) {
                     })}
                   </div>
                 )}
+                {n.title && <p style={{ fontSize: 15, fontWeight: 700, color: '#16223d', margin: '0 0 4px' }}>{n.title}</p>}
                 {n.note && <p style={{ fontSize: 14, color: '#666', margin: 0 }}>{n.note}</p>}
               </div>
             ))}

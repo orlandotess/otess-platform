@@ -429,7 +429,7 @@ export default function InvoiceActions({ invoiceId, status, isOverdue = false, r
                           {formatDateTimePR(n.created_at, { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }, dateLocale)}
                         </div>
                         {n.signedUrls && n.signedUrls.length > 0 && (
-                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: n.note ? 8 : 0 }}>
+                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: (n.title || n.note) ? 8 : 0 }}>
                             {n.signedUrls.map((url, idx) => {
                               const isVideo = /\.(mp4|mov|webm|avi)(\?|$)/i.test(url);
                               const isPdf = /\.pdf(\?|$)/i.test(url);
@@ -439,6 +439,7 @@ export default function InvoiceActions({ invoiceId, status, isOverdue = false, r
                             })}
                           </div>
                         )}
+                        {n.title && <p style={{ fontSize: 14, fontWeight: 700, margin: '0 0 2px', color: 'var(--navy)' }}>{n.title}</p>}
                         {n.note && <p style={{ fontSize: 13, margin: 0, color: 'var(--text)' }}>{n.note}</p>}
                       </div>
                     </label>
