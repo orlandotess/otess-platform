@@ -533,7 +533,9 @@
       },
       "errors": {
         "endBeforeStart": "El fin debe ser después del inicio.",
-        "endBeforeStartLunch": "El fin debe ser después del inicio (y dejar tiempo tras descontar el almuerzo)."
+        "endBeforeStartLunch": "El fin debe ser después del inicio (y dejar tiempo tras descontar el almuerzo).",
+        "invalidDate": "Fecha u hora inválida. Revisa el inicio y el fin.",
+        "saveDayFailed": "No se pudo guardar el día: {message}"
       },
       "alerts": {
         "noItemsForPO": "No hay productos con proveedor asignado en este trabajo.",

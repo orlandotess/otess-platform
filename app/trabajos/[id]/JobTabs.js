@@ -354,25 +354,33 @@ export default function JobTabs({ job, items, technicians, notes, checklist, che
 
   async function addScheduleDay() {
     if (!newDay.start) return;
+    const isBadDate = v => v && Number.isNaN(new Date(v).getTime());
+    if (isBadDate(newDay.start) || isBadDate(newDay.end)) {
+      setNewDayError(t('errors.invalidDate'));
+      return;
+    }
     if (newDay.end && computeHours(localInputToIso(newDay.start), localInputToIso(newDay.end), newDay.lunch_minutes).invalid) {
       setNewDayError(t('errors.endBeforeStartLunch'));
       return;
     }
     setNewDayError('');
     setSavingDay(true);
-    // One row per selected technician so each tech's hours count toward the day/grand totals;
-    // falls back to a single unassigned row when no technician is picked.
-    const techIds = newDay.technician_ids.length > 0 ? newDay.technician_ids : [null];
-    const rows = techIds.map(techId => ({
-      job_id: job.id,
-      scheduled_start: localInputToIso(newDay.start),
-      scheduled_end: localInputToIso(newDay.end),
-      technician_id: techId,
-      lunch_minutes: newDay.lunch_minutes,
-    }));
-    const { data } = await supabase.from('job_schedule_days').insert(rows).select('*, technicians(name)');
-    if (data) {
-      setScheduleDays(prev => [...prev, ...data].sort((a, b) => new Date(a.scheduled_start) - new Date(b.scheduled_start)));
+    // Any failure (bad date, network, RLS) must surface as an error and release the
+    // button — before, a throw here left it stuck on "Guardando…" with nothing saved.
+    try {
+      // One row per selected technician so each tech's hours count toward the day/grand totals;
+      // falls back to a single unassigned row when no technician is picked.
+      const techIds = newDay.technician_ids.length > 0 ? newDay.technician_ids : [null];
+      const rows = techIds.map(techId => ({
+        job_id: job.id,
+        scheduled_start: localInputToIso(newDay.start),
+        scheduled_end: localInputToIso(newDay.end),
+        technician_id: techId,
+        lunch_minutes: newDay.lunch_minutes ?? 0,
+      }));
+      const { data, error } = await supabase.from('job_schedule_days').insert(rows).select('*, technicians(name)');
+      if (error) throw error;
+      setScheduleDays(prev => [...prev, ...(data ?? [])].sort((a, b) => new Date(a.scheduled_start) - new Date(b.scheduled_start)));
       newDay.technician_ids.forEach(techId => {
         fetch('/api/trabajos/notify-assignment', {
           method: 'POST',
@@ -380,10 +388,13 @@ export default function JobTabs({ job, items, technicians, notes, checklist, che
           body: JSON.stringify({ jobId: job.id, technicianId: techId }),
         }).catch(() => {});
       });
+      setNewDay({ start: '', end: '', technician_ids: [], lunch_minutes: 0 });
+      setAddingDay(false);
+    } catch (err) {
+      setNewDayError(t('errors.saveDayFailed', { message: err?.message || String(err) }));
+    } finally {
+      setSavingDay(false);
     }
-    setNewDay({ start: '', end: '', technician_ids: [], lunch_minutes: 0 });
-    setAddingDay(false);
-    setSavingDay(false);
   }
 
   async function removeScheduleDay(dayId) {
@@ -1835,7 +1846,7 @@ export default function JobTabs({ job, items, technicians, notes, checklist, che
                   {newDayError && <p style={{ color: 'var(--warn)', fontSize: 13, marginBottom: 10 }}>⚠️ {newDayError}</p>}
                   <div style={{ display: 'flex', gap: 10 }}>
                     <button className="btn btn-primary" onClick={addScheduleDay} disabled={savingDay || !newDay.start}>{savingDay ? t('common.saving') : `💾 ${t('common.save')}`}</button>
-                    <button className="btn btn-ghost" onClick={() => { setAddingDay(false); setNewDayError(''); setNewDay({ start: '', end: '', technician_ids: [] }); }}>{t('common.cancel')}</button>
+                    <button className="btn btn-ghost" onClick={() => { setAddingDay(false); setNewDayError(''); setNewDay({ start: '', end: '', technician_ids: [], lunch_minutes: 0 }); }}>{t('common.cancel')}</button>
                   </div>
                 </div>
               )}

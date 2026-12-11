@@ -533,7 +533,9 @@
       },
       "errors": {
         "endBeforeStart": "End must be after start.",
-        "endBeforeStartLunch": "End must be after start (and leave time after subtracting lunch)."
+        "endBeforeStartLunch": "End must be after start (and leave time after subtracting lunch).",
+        "invalidDate": "Invalid date or time. Check the start and end.",
+        "saveDayFailed": "Couldn't save the day: {message}"
       },
       "alerts": {
         "noItemsForPO": "There are no products with an assigned vendor in this job.",
