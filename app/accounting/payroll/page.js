@@ -3,7 +3,7 @@ export const revalidate = 0;
 
 import { supabaseServer as supabase } from '../../../lib/supabase';
 import { getCurrentProfile } from '../../../lib/supabase-server';
-import { computeHours, prDayKey, prMonthRange, prYearRange } from '../../../lib/hours';
+import { computeHours, prDayKey, prMonthRange, prYearRange, payWeekStart } from '../../../lib/hours';
 import { indexDayOverrides, splitRegularOvertime } from '../../../lib/payrollOverrides';
 import { indexRates, rateForWeek, rateOn } from '../../../lib/technicianRates';
 import { computeRetentions, payDateForWeek } from '../../../lib/payrollRetention';
@@ -57,13 +57,7 @@ function getWeekRange(offset = 0) {
 // que el total de horas del período ya no tiene una única tarifa que aplicarle.
 function computeWeeklyOvertimeHours(techEntries, techDayOverrides = {}, techWeekAdjustments = [], rangeStart = null, rangeEnd = null, rateForWeekStart = () => 0) {
   const byWeek = {};
-  const weekOf = dayKey => {
-    const d = new Date(dayKey + 'T00:00:00');
-    const daysSinceWed = (d.getDay() + 4) % 7;
-    const weekStart = new Date(d);
-    weekStart.setDate(d.getDate() - daysSinceWed);
-    return weekStart.toISOString().slice(0, 10);
-  };
+  const weekOf = payWeekStart;
   techEntries.forEach(e => {
     const dayKey = prDayKey(e.clocked_in_at);
     const wsKey = weekOf(dayKey);
@@ -256,7 +250,15 @@ export default async function AccountingPayroll(props) {
   // pago. Atribuyendo por miércoles, la semana del 31 dic 2025 — que paga el
   // 9 de enero — se caía de todas las vistas de 2026 y se llevaba consigo la
   // exención que había consumido.
+  //
+  // En la vista de SEMANA, en cambio, el período ES la semana de trabajo
+  // (miércoles a martes, igual que el Timesheet): se filtra por la propia
+  // semana. Filtrar ahí por fecha de pago metía la semana ANTERIOR — la que
+  // paga el viernes que cae dentro de este miércoles-martes — mientras el
+  // rótulo anunciaba la fecha de pago de la semana actual, así que las horas
+  // nunca cuadraban con las del Timesheet.
   const inPeriod = wsKey => {
+    if (view === 'week') return wsKey === periodStart;
     const pd = payDateForWeek(wsKey);
     return pd >= periodStart && pd <= periodEnd;
   };
