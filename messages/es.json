@@ -2904,7 +2904,8 @@
         "saving": "Guardando...",
         "cancel": "Cancelar"
       },
-      "exemptionNote": "Retención del 10% sobre servicios, con los primeros $500 del año de cada técnico exentos (se consumen en orden de fecha de pago). Por eso el porcentaje efectivo del período puede salir por debajo del 10%."
+      "exemptionNote": "Retención del 10% sobre servicios, con los primeros $500 del año de cada técnico exentos (se consumen en orden de fecha de pago). Por eso el porcentaje efectivo del período puede salir por debajo del 10%.",
+      "openTechnician": "Ver todos los pagos de {name}"
     },
     "payroll": {
       "title": "Payroll",
@@ -3644,6 +3645,52 @@
       "title": "Cliente 360",
       "subtitle": "Resumen financiero completo por cliente",
       "backToDashboard": "← Dashboard"
+    },
+    "payrollTech": {
+      "subtitle": "Pagos de nómina por semana, mes y año",
+      "history": "Historial",
+      "back": "Payroll",
+      "year": "Año",
+      "view": "Vista",
+      "tabs": {
+        "week": "Semana",
+        "month": "Mes",
+        "year": "Año"
+      },
+      "summary": {
+        "currentRate": "Tarifa actual",
+        "hours": "Horas {year}",
+        "gross": "Bruto {year}",
+        "retention": "Retención {year}",
+        "net": "Neto {year}",
+        "exemptionLeft": "Exención restante"
+      },
+      "columns": {
+        "week": "Semana (mié–mar)",
+        "payDate": "Fecha de pago",
+        "rate": "Tarifa",
+        "regular": "Horas reg.",
+        "overtime": "Horas OT",
+        "gross": "Bruto",
+        "retention": "Retención",
+        "net": "Neto",
+        "status": "Estado",
+        "month": "Mes",
+        "year": "Año",
+        "weeks": "Semanas",
+        "hours": "Horas"
+      },
+      "status": {
+        "paid": "Pagado",
+        "inProgress": "En curso",
+        "toPay": "Por pagar",
+        "unmarked": "Sin marcar"
+      },
+      "total": "TOTAL",
+      "emptyYear": "No hay pagos con fecha de pago en {year}.",
+      "openWeek": "Ver esta semana en Payroll",
+      "adjustedHint": "Semana con ajuste manual",
+      "note": "Cada semana cuenta en el mes y el año de su fecha de pago (el viernes después de que cierra). La retención es 10% sobre servicios, con los primeros $500 del año exentos, consumidos en orden de fecha de pago. \"Pagado\" se marca en el Historial."
     }
   },
   "crew": {

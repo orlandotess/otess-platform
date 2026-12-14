@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useTranslations, useLocale } from 'next-intl';
 import { supabase } from '../../../lib/supabase';
 import SearchBox from '../../SearchBox';
@@ -252,7 +253,12 @@ export default function PayrollClient({ techStats: initialStats, monthlyPayroll,
               <tbody>
                 {visibleStats.filter(row => row.totalHours > 0 || row.hasOverride || editing === row.id).map(row => (
                   <tr key={row.id}>
-                    <td style={{ fontWeight: 700 }}>{row.name}</td>
+                    <td style={{ fontWeight: 700 }}>
+                      <Link href={`/accounting/payroll/tecnico/${row.id}?year=${year}`} title={t('openTechnician', { name: row.name })}
+                        style={{ color: 'inherit', textDecoration: 'underline', textDecorationColor: 'var(--border)', textUnderlineOffset: 3 }}>
+                        {row.name}
+                      </Link>
+                    </td>
                     <td style={{ textAlign: 'right' }}>
                       <button type="button" onClick={() => openRateModal(row)} title={t('rateModal.open')}
                         style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 13, color: 'var(--muted)', textDecoration: 'underline dotted' }}>
@@ -340,7 +346,7 @@ export default function PayrollClient({ techStats: initialStats, monthlyPayroll,
                   <tr key={m.idx} style={{ opacity: m.gross === 0 ? 0.4 : 1 }}>
                     <td style={{ color: 'var(--amber)', fontWeight: 600 }}>{m.name}</td>
                     <td style={{ textAlign: 'right', fontWeight: 600 }}>{fmt(m.gross)}</td>
-                    <td style={{ textAlign: 'right', color: 'var(--warn)' }}>{fmt(m.gross * 0.1)}</td>
+                    <td style={{ textAlign: 'right', color: 'var(--warn)' }}>{fmt(m.gross - m.net)}</td>
                     <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--ok)' }}>{fmt(m.net)}</td>
                   </tr>
                 ))}
