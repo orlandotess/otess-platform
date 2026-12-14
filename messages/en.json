@@ -2904,7 +2904,8 @@
         "saving": "Saving...",
         "cancel": "Cancel"
       },
-      "exemptionNote": "10% retention on services, with each technician’s first $500 of the year exempt (consumed in pay-date order). That is why the period’s effective rate can come out below 10%."
+      "exemptionNote": "10% retention on services, with each technician’s first $500 of the year exempt (consumed in pay-date order). That is why the period’s effective rate can come out below 10%.",
+      "openTechnician": "See all payments for {name}"
     },
     "payroll": {
       "title": "Payroll",
@@ -3644,6 +3645,52 @@
       "title": "Client 360",
       "subtitle": "Complete financial summary by client",
       "backToDashboard": "← Dashboard"
+    },
+    "payrollTech": {
+      "subtitle": "Payroll payments by week, month and year",
+      "history": "History",
+      "back": "Payroll",
+      "year": "Year",
+      "view": "View",
+      "tabs": {
+        "week": "Week",
+        "month": "Month",
+        "year": "Year"
+      },
+      "summary": {
+        "currentRate": "Current rate",
+        "hours": "Hours {year}",
+        "gross": "Gross {year}",
+        "retention": "Withholding {year}",
+        "net": "Net {year}",
+        "exemptionLeft": "Exemption left"
+      },
+      "columns": {
+        "week": "Week (Wed–Tue)",
+        "payDate": "Pay date",
+        "rate": "Rate",
+        "regular": "Reg. hours",
+        "overtime": "OT hours",
+        "gross": "Gross",
+        "retention": "Withholding",
+        "net": "Net",
+        "status": "Status",
+        "month": "Month",
+        "year": "Year",
+        "weeks": "Weeks",
+        "hours": "Hours"
+      },
+      "status": {
+        "paid": "Paid",
+        "inProgress": "In progress",
+        "toPay": "To pay",
+        "unmarked": "Not marked"
+      },
+      "total": "TOTAL",
+      "emptyYear": "No payments with a pay date in {year}.",
+      "openWeek": "Open this week in Payroll",
+      "adjustedHint": "Week with a manual adjustment",
+      "note": "Each week counts in the month and year of its pay date (the Friday after it closes). Withholding is 10% on services, with the first $500 of the year exempt, used up in pay-date order. \"Paid\" is marked in History."
     }
   },
   "crew": {
