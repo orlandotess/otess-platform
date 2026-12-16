@@ -20,11 +20,13 @@ const ATTACHMENT_THUMB = { transform: { width: 400, height: 400, resize: 'contai
 
 const STATUS_COLORS = {
   estimate: 'var(--ink-soft)', scheduled: 'var(--info)', in_progress: 'var(--amber)',
+  standby: 'var(--progress)',
   completed: 'var(--ok)', cancelled: 'var(--ink-faint)',
 };
 
 const STATUS_LABEL_KEYS = {
   estimate: 'estimate', scheduled: 'scheduled', in_progress: 'inProgress',
+  standby: 'standby',
   completed: 'completed', cancelled: 'cancelled',
 };
 

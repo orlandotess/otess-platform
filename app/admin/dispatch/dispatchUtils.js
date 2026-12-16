@@ -97,6 +97,7 @@ export const STATUS_BADGE_DEFS = {
   estimate:    { cls: 'badge-gray',  key: 'estimate' },
   scheduled:   { cls: 'badge-blue',  key: 'scheduled' },
   in_progress: { cls: 'badge-amber', key: 'in_progress' },
+  standby:     { cls: 'badge-purple', key: 'standby' },
   completed:   { cls: 'badge-green', key: 'completed' },
   cancelled:   { cls: 'badge-red',   key: 'cancelled' },
 };
@@ -105,6 +106,7 @@ export const STATUS_TINT = {
   estimate: 'var(--badge-gray-bg)',
   scheduled: 'var(--badge-blue-bg)',
   in_progress: 'var(--badge-amber-bg)',
+  standby: 'var(--progress-tint)',
   completed: 'var(--badge-green-bg)',
   cancelled: 'var(--badge-red-bg)',
 };

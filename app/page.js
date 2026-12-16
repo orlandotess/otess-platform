@@ -184,6 +184,7 @@ const statusBadgeCls = {
   estimate:    'badge-gray',
   scheduled:   'badge-blue',
   in_progress: 'badge-amber',
+  standby:     'badge-purple',
   completed:   'badge-green',
   cancelled:   'badge-red',
 };

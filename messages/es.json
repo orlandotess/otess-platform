@@ -358,6 +358,7 @@
         "estimate": "Estimado",
         "scheduled": "Programado",
         "in_progress": "En progreso",
+        "standby": "Standby",
         "completed": "Completado",
         "cancelled": "Cancelado"
       },
@@ -368,6 +369,7 @@
         "estimate": "Estimado",
         "scheduled": "Programado",
         "in_progress": "En progreso",
+        "standby": "Standby",
         "completed": "Completado",
         "cancelled": "Cancelado"
       },
@@ -378,6 +380,7 @@
         "estimate": "Estimado",
         "scheduled": "Programado",
         "in_progress": "En progreso",
+        "standby": "Standby",
         "completed": "Completado",
         "cancelled": "Cancelado"
       },
@@ -395,6 +398,7 @@
         "estimate": "Estimado",
         "scheduled": "Programado",
         "in_progress": "En progreso",
+        "standby": "Standby",
         "completed": "Completado",
         "cancelled": "Cancelado"
       },
@@ -444,6 +448,7 @@
         "estimate": "Estimado",
         "scheduled": "Programado",
         "in_progress": "En progreso",
+        "standby": "Standby",
         "completed": "Completado"
       },
       "startDateLabel": "Fecha inicio",
@@ -550,6 +555,7 @@
         "estimate": "Estimado",
         "scheduled": "Programado",
         "inProgress": "En progreso",
+        "standby": "Standby",
         "completed": "Completado",
         "cancelled": "Cancelado"
       },
@@ -1761,6 +1767,7 @@
         "estimate": "Estimado",
         "scheduled": "Programado",
         "in_progress": "En progreso",
+        "standby": "Standby",
         "completed": "Completado",
         "cancelled": "Cancelado"
       },
@@ -2474,6 +2481,7 @@
         "estimate": "Estimado",
         "scheduled": "Programado",
         "inProgress": "En progreso",
+        "standby": "Standby",
         "completed": "Completado",
         "cancelled": "Cancelado"
       },
@@ -3997,6 +4005,7 @@
         "estimate": "Estimado",
         "scheduled": "Programado",
         "inProgress": "En progreso",
+        "standby": "Standby",
         "completed": "Completado",
         "cancelled": "Cancelado"
       },
@@ -5087,6 +5096,7 @@
         "estimate": "Estimado",
         "scheduled": "Programado",
         "in_progress": "En progreso",
+        "standby": "Standby",
         "completed": "Completado",
         "cancelled": "Cancelado"
       }
@@ -5106,6 +5116,7 @@
         "estimate": "Estimado",
         "scheduled": "Programado",
         "in_progress": "En progreso",
+        "standby": "Standby",
         "completed": "Completado",
         "cancelled": "Cancelado"
       }
@@ -6026,6 +6037,7 @@
         "estimate": "Estimado",
         "scheduled": "Programado",
         "in_progress": "En progreso",
+        "standby": "Standby",
         "completed": "Completado",
         "cancelled": "Cancelado"
       },
@@ -6106,6 +6118,7 @@
         "estimate": "Estimado",
         "scheduled": "Programado",
         "in_progress": "En progreso",
+        "standby": "Standby",
         "completed": "Completado",
         "cancelled": "Cancelado"
       }

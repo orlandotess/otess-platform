@@ -8,6 +8,7 @@ import { useTranslations, useLocale } from 'next-intl';
 
 const STATUS_BADGE_CLS = {
   estimate: 'badge-gray', scheduled: 'badge-blue', in_progress: 'badge-amber',
+  standby: 'badge-purple',
   completed: 'badge-green', cancelled: 'badge-red',
 };
 const ENTRY_TYPE_ICONS = { event: '📌', reminder: '🔔', checklist: '☑' };

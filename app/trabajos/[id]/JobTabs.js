@@ -37,6 +37,7 @@ const statusOptions = [
   { value: 'estimate', key: 'estimate' },
   { value: 'scheduled', key: 'scheduled' },
   { value: 'in_progress', key: 'inProgress' },
+  { value: 'standby', key: 'standby' },
   { value: 'completed', key: 'completed' },
   { value: 'cancelled', key: 'cancelled' },
 ];

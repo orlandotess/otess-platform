@@ -22,6 +22,7 @@ const statusBadgeDefs = {
   estimate:    { cls: 'badge-gray',  key: 'estimate' },
   scheduled:   { cls: 'badge-blue',  key: 'scheduled' },
   in_progress: { cls: 'badge-amber', key: 'in_progress' },
+  standby:     { cls: 'badge-purple', key: 'standby' },
   completed:   { cls: 'badge-green', key: 'completed' },
   cancelled:   { cls: 'badge-red',   key: 'cancelled' },
 };

@@ -73,7 +73,7 @@ const EXPENSE_CATEGORIES = [
   { value: 'otro', key: 'otro' },
 ];
 const STATUS_KEYS = {
-  estimate: 'estimate', scheduled: 'scheduled', in_progress: 'inProgress', completed: 'completed', cancelled: 'cancelled',
+  estimate: 'estimate', scheduled: 'scheduled', in_progress: 'inProgress', standby: 'standby', completed: 'completed', cancelled: 'cancelled',
 };
 function blankExpenseForm() {
   return { category: 'materiales', description: '', vendor: '', amount: '', expense_date: new Date().toISOString().slice(0, 10) };
@@ -1586,7 +1586,7 @@ export default function FieldApp() {
   const now = new Date();
   const todayHeaderLabel = now.toLocaleDateString(dateLocale, { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase();
   const greeting = now.getHours() < 12 ? t('home.goodMorning') : now.getHours() < 18 ? t('home.goodAfternoon') : t('home.goodEvening');
-  const SC = { estimate: '#5b6473', scheduled: '#2a4cb5', in_progress: AMBER, completed: '#1a7a4a', cancelled: '#b52a2a' };
+  const SC = { estimate: '#5b6473', scheduled: '#2a4cb5', in_progress: AMBER, standby: '#6b3fa0', completed: '#1a7a4a', cancelled: '#b52a2a' };
   const statusLabel = st => t(`status.${STATUS_KEYS[st] ?? 'estimate'}`);
   const card = { margin: '0 14px 12px', background: '#fff', borderRadius: 14, padding: '16px 18px', boxShadow: '0 1px 4px rgba(0,0,0,0.06)' };
   const navBtn = a => ({ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, padding: '10px 0 6px', background: 'none', border: 'none', cursor: 'pointer', fontSize: 9, fontWeight: 600, color: a ? ORANGE : '#aaa' });

@@ -13,6 +13,7 @@ const statusBadgeDefs = {
   estimate:    { cls: 'badge-gray',  key: 'estimate' },
   scheduled:   { cls: 'badge-blue',  key: 'scheduled' },
   in_progress: { cls: 'badge-amber', key: 'in_progress' },
+  standby:     { cls: 'badge-purple', key: 'standby' },
   completed:   { cls: 'badge-green', key: 'completed' },
   cancelled:   { cls: 'badge-red',   key: 'cancelled' },
 };
@@ -24,7 +25,7 @@ function location(j) {
 // Orden al tocar los encabezados (mismo estilo que la lista de Dispatch). Sin
 // columna escogida se queda el orden de siempre: los más nuevos primero.
 // El estado sigue el flujo del trabajo, no el abecedario.
-const STATUS_ORDER = { estimate: 0, scheduled: 1, in_progress: 2, completed: 3, cancelled: 4 };
+const STATUS_ORDER = { estimate: 0, scheduled: 1, in_progress: 2, standby: 3, completed: 4, cancelled: 5 };
 const SORT_STORAGE_KEY = 'trabajos.sort';
 
 function sortValue(j, key) {
@@ -44,8 +45,8 @@ const COLUMN_KEYS = ['number', 'job', 'client', 'location', 'status', 'scheduled
 
 // Filtro por estado (tarjetas con conteo, como en Solicitudes). "Activos" junta
 // lo que todavía está pendiente; "Todos" es el de siempre.
-const ACTIVE_STATUSES = ['estimate', 'scheduled', 'in_progress'];
-const FILTER_IDS = ['all', 'active', 'estimate', 'scheduled', 'in_progress', 'completed', 'cancelled'];
+const ACTIVE_STATUSES = ['estimate', 'scheduled', 'in_progress', 'standby'];
+const FILTER_IDS = ['all', 'active', 'estimate', 'scheduled', 'in_progress', 'standby', 'completed', 'cancelled'];
 const FILTER_STORAGE_KEY = 'trabajos.statusFilter';
 
 function normalize(text) {

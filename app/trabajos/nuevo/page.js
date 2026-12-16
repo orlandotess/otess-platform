@@ -542,6 +542,7 @@ function NuevoTrabajoForm() {
                       <option value="estimate">{t('status.estimate')}</option>
                       <option value="scheduled">{t('status.scheduled')}</option>
                       <option value="in_progress">{t('status.in_progress')}</option>
+                      <option value="standby">{t('status.standby')}</option>
                       <option value="completed">{t('status.completed')}</option>
                     </select>
                   </div>
